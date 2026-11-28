@@ -48,6 +48,7 @@ class OpenAICompatible(ChatModel):
         c = Completion(text, Usage(u.get("prompt_tokens", 0), u.get("completion_tokens", 0)), out)
         c.reasoning = msg.get("reasoning") or msg.get("reasoning_content")   # reasoning models (OpenRouter, DeepSeek, vLLM)
         c.served_by = out.get("model")
+        c.stop_reason = out["choices"][0].get("finish_reason")
         if not text and out["choices"][0].get("finish_reason") == "length":
             raise ProviderError("empty reply: the token budget ran out (reasoning model?); raise max_tokens or lower reasoning effort")
         return c
@@ -80,8 +81,11 @@ class Anthropic(ChatModel):
         c = Completion(text, Usage(u.get("input_tokens", 0), u.get("output_tokens", 0)), out)
         c.reasoning = "\n".join(b["thinking"] for b in blocks if b.get("type") == "thinking" and b.get("thinking")) or None
         c.served_by = out.get("model")
+        c.stop_reason = out.get("stop_reason")
         if not text and out.get("stop_reason") == "max_tokens":
             raise ProviderError("empty reply: the token budget ran out (reasoning model?); raise max_tokens or lower reasoning effort")
+        if not text and not u.get("output_tokens"):        # nothing generated at all: a gateway failure, so retry it
+            raise ProviderError(f"empty response from provider (0 output tokens, stop_reason {out.get('stop_reason')})")
         return c
 
 

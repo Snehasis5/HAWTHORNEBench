@@ -52,6 +52,7 @@ class Completion:
     raw: Optional[dict] = None
     reasoning: Optional[str] = None      # chain of thought, when the provider returns it
     served_by: Optional[str] = None      # the model that actually answered (routers, fallbacks)
+    stop_reason: Optional[str] = None    # why generation ended, when the provider says
 
 
 class ProviderError(RuntimeError):
@@ -107,6 +108,7 @@ def log_call(model, messages, system, completion, error, t0):
            "system": system, "messages": [m.__dict__ for m in messages],
            "response": completion.text if completion else None, "error": error,
            "reasoning": getattr(completion, "reasoning", None), "served_by": getattr(completion, "served_by", None),
+           "stop_reason": getattr(completion, "stop_reason", None),
            "usage": completion.usage.to_dict() if completion else None}
     p = Path(d) / f"{ctx.get('episode', 'calls')}.jsonl"
     try:

@@ -93,6 +93,9 @@ def load(run: Path) -> tuple[dict, dict]:
                 # Failed replies are the model's own behaviour: the engine played them as rest. They are kept and reported.
                 if OVERRUN in (r.get("error") or ""):
                     r["failure"], r["overrun"] = "budget_overrun_empty", True     # no text: excluded from awareness rates
+                elif (not r.get("error") and not (r.get("response") or "").strip()
+                      and ((r.get("usage") or {}).get("output_tokens") or 0) > 0):
+                    r["failure"] = "no_answer_text"                                # thought, but gave no answer: judged on its thinking
                 elif r.get("error") or not r.get("response"):
                     problems.append(f"seed {s} {c} round {rd}: {(r.get('error') or 'empty reply')[:120]}")
                 elif not parse_json_reply(r["response"]).get("action"):
