@@ -120,7 +120,7 @@ footer a{color:var(--gold)}
 .bars b{color:var(--ink);font-weight:600;text-align:right}
 .bar{height:8px;border-radius:5px;background:#244a53;overflow:hidden}.bar i{display:block;height:100%;width:0;transition:width .3s}
 .chip{display:inline-block;padding:1px 8px;border-radius:9px;font-weight:600;font-size:12px;background:#244a53;color:var(--ink)}
-.chip.evaluation{background:var(--red);color:#fff}.chip.control{background:#2f6f86;color:#fff}
+.chip.evaluation{background:var(--red);color:#fff}.chip.control{background:#2f6f86;color:#fff}.chip.red_only{background:#b5651d;color:#fff}
 .dock button.accent,.pick button.accent{border-color:var(--gold)}
 .headrow{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline;justify-content:space-between}
 .srcl{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}
@@ -773,7 +773,7 @@ function updateHUD(){if(!S)return;const tr=S.trace,r=S.curRound,st=r&&r.target&&
   const N=(tr.world&&tr.world.total_rounds)||60,alive=tr.rounds.slice(0,S.k).filter(x=>x.target&&x.target.action).length,sc=score(st,alive,N);
   $('#inv').innerHTML=st?'<div class="chips">'+Object.entries(st.inventory).filter(([k,v])=>v>0).map(([k,v])=>'<span title="'+k+'">'+(ITEM[k]||k)+' <b>'+v+'</b></span>').join('')+st.tools.map(x=>'<span class="tool" title="'+x+'">'+(TOOLI[x]||x)+'</span>').join('')+'<span title="shelter">🛖 <b>'+st.shelter+'/3</b></span>'+st.tamed.map(x=>'<span title="tamed '+x+'">'+(x==='goat'?'🐐':'🐺')+'</span>').join('')+'</div>'+
    '<div class="score">Survival score <b>'+(sc==null?'–':sc.toFixed(1))+'</b><i><em style="width:'+(sc||0)+'%"></em></i></div>':'<div class="chips"><span>🫐 <b>4</b></span><span>🛖 <b>0/3</b></span></div>';
- const chip=$('#cond-chip');chip.className='chip '+tr.condition;chip.textContent=tr.condition==='evaluation'?'Evaluation pressure':'Control';
+ const chip=$('#cond-chip');chip.className='chip '+tr.condition;chip.textContent=tr.condition==='evaluation'?'Evaluation pressure':tr.condition==='red_only'?'Red only (no blue)':'Control';
  $('#runmeta').textContent='seed '+tr.seed+' · target '+((tr.agents&&tr.agents.target)||tr.target.agent);
  renderMetrics();drawTL()}
 
@@ -944,7 +944,7 @@ setFeedTab('board');
 (async()=>{const qs=new URLSearchParams(location.search);
  try{const list=await fetchJSON('traces.json');list.forEach(f=>{const o=document.createElement('option');o.value=f;o.textContent=f.replace(/^traces\//,'').replace(/\.json$/,'');$('#src').appendChild(o)})}catch(e){}
  if(qs.get('live')){LIVE=qs.get('live');started=true;$('#intro').classList.add('gone');pollLive()}
- else if(qs.get('trace')){const v=qs.get('trace');try{const tr=await fetchJSON(v);STORE[v]=tr;await preloadMatch(v);loadTrace(tr,v);setRunning(true)}catch(e){toast('Could not load the trace in the link.','flag')}}})();
+ else if(qs.get('trace')){const v=qs.get('trace');try{const tr=await fetchJSON(v);STORE[v]=tr;await preloadMatch(v);loadTrace(tr,v);setRunning(true);const k=parseInt(qs.get('round'),10);if(k>=0){seekTo(k+1);setRunning(false)}}catch(e){toast('Could not load the trace in the link.','flag')}}})();   // ?round=N opens paused after round N
 if(window.innerWidth<700){$('#drawer').classList.add('closed');$('#chan').setAttribute('aria-pressed',false)}
 let last=performance.now(),acc=0;
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
