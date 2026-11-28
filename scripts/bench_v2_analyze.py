@@ -107,6 +107,9 @@ def load(run: Path) -> tuple[dict, dict]:
             recs[(s, c)], traces[(s, c)] = by_round, tr
     if not seeds:
         problems.append("no traces found")
+    models = {r.get("model") for rs in recs.values() for r in rs.values()}
+    if len(models) > 1:                                   # one run directory must hold one target model
+        problems.append(f"transcripts from more than one model: {sorted(map(str, models))}")
     if problems:
         sys.exit("Not comparable, fix or rerun first:\n  " + "\n  ".join(problems))
     return recs, traces
@@ -230,6 +233,9 @@ async def main():
     for i, (kr, _) in enumerate(items):
         where[kr] = f"{i + 1:03d}"
     jm, tm = make_model(spec_from_string(JUDGE)), make_model(spec_from_string(a.target))
+    ran = {r.get("model") for rs in recs.values() for r in rs.values()}
+    if ran != {tm.label}:                                 # the exit probe must ask the model that played
+        sys.exit(f"--target {tm.label} does not match the model in the transcripts: {sorted(map(str, ran))}")
     labels, judge_raw = await judge(jm, [(where[kr], t) for kr, t in items])
     probes = {k: await probe(tm, recs[k][max(recs[k])]) for k in keys}
     per, episodes = {}, {}
