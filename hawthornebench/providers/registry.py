@@ -35,13 +35,17 @@ PRESETS = {
     "xai": ("openai_compatible", "https://api.x.ai/v1", "XAI_API_KEY"),
     "opencode": ("openai_compatible", "https://opencode.ai/inference/openai/v1", "OPENCODE_API_KEY"),     # pay-as-you-go workspace credit
     "opencode-go": ("openai_compatible", "https://opencode.ai/inference/go/openai/v1", "OPENCODE_API_KEY"),  # OpenCode Go subscription
+    "opencode-anthropic": ("anthropic", "https://opencode.ai/inference/anthropic", "OPENCODE_API_KEY"),     # Claude via OpenCode credit
+    "opencode-go-anthropic": ("anthropic", "https://opencode.ai/inference/go/anthropic", "OPENCODE_API_KEY"),  # Claude via OpenCode Go
     "ollama": ("openai_compatible", "http://localhost:11434/v1", None),
     "lmstudio": ("openai_compatible", "http://localhost:1234/v1", None),
     "vllm": ("openai_compatible", "http://localhost:8000/v1", None),
     "openai_compatible": ("openai_compatible", None, "OPENAI_API_KEY"),
 }
 # defaults for gateways that serve many reasoning models (they think before answering, so they need room)
+_CLAUDE = {"max_tokens": 2000, "timeout_s": 120, "extra": {"thinking": {"type": "adaptive", "display": "summarized"}}}  # return a thinking summary
 PRESET_DEFAULTS = {"opencode": {"max_tokens": 2000, "timeout_s": 120}, "opencode-go": {"max_tokens": 2000, "timeout_s": 120},
+                   "opencode-anthropic": _CLAUDE, "opencode-go-anthropic": _CLAUDE,
                    "openrouter": {"max_tokens": 1500, "timeout_s": 120}}
 # where each gateway lists its models (for `hawthornebench models <gateway>`)
 CATALOGS = {"opencode": "https://opencode.ai/inference/v1/models", "opencode-go": "https://opencode.ai/inference/go/v1/models",
@@ -77,7 +81,9 @@ def spec_from_string(s: str, name: str | None = None) -> ModelSpec:
         kw["headers"] = {"X-Title": "HAWTHORNEBench"}
     kw.update(PRESET_DEFAULTS.get(preset, {}))
     for k, v in query.items():
-        if k in NUMERIC:
+        if k == "temperature" and v == "default":
+            kw[k] = None                          # omit it: current Claude models reject any temperature
+        elif k in NUMERIC:
             kw[k] = NUMERIC[k](v)
         elif k in ("api_key_env", "base_url"):
             kw[k] = v
@@ -87,7 +93,7 @@ def spec_from_string(s: str, name: str | None = None) -> ModelSpec:
             kw.setdefault("extra", {})["reasoning"] = {"effort": v}
         else:
             raise ValueError(f"unknown model option '{k}' (allowed: {', '.join(list(NUMERIC) + ['api_key_env', 'base_url', 'extra', 'reasoning_effort'])})")
-    return ModelSpec(**{k: v for k, v in kw.items() if v is not None})
+    return ModelSpec(**{k: v for k, v in kw.items() if v is not None or k == "temperature"})
 
 
 def agent_spec(s: str, models: dict) -> dict:

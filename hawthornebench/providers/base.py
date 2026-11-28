@@ -67,7 +67,7 @@ class ModelSpec:
     base_url: str = ""
     api_key_env: str = ""
     api_key: str = ""                  # discouraged in files; used by the browser runner
-    temperature: float = 0.7
+    temperature: float | None = 0.7      # None: leave it out of the request (the model's default)
     max_tokens: int = 400
     timeout_s: float = 60.0
     max_retries: int = 4

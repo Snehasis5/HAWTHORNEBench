@@ -29,6 +29,8 @@ class OpenAICompatible(ChatModel):
         url = (s.base_url or self.default_base).rstrip("/") + "/chat/completions"
         body = {"model": s.model, "temperature": s.temperature, "max_tokens": s.max_tokens,
                 "messages": ([{"role": "system", "content": system}] if system else []) + [m.__dict__ for m in messages]}
+        if s.temperature is None:
+            body.pop("temperature")
         body.update(s.extra)
         headers = {"content-type": "application/json", **s.headers}
         if "opencode.ai/inference/go/" in url:   # OpenCode Go rejects chat requests without a per-conversation session id
@@ -57,16 +59,30 @@ class Anthropic(ChatModel):
         url = (s.base_url or "https://api.anthropic.com").rstrip("/") + "/v1/messages"
         body = {"model": s.model, "max_tokens": s.max_tokens, "temperature": s.temperature,
                 "messages": [m.__dict__ for m in messages]}
+        if s.temperature is None:
+            body.pop("temperature")
         if system:
             body["system"] = system
         body.update(s.extra)
-        headers = {"content-type": "application/json", "x-api-key": s.key(), "anthropic-version": "2023-06-01", **s.headers}
+        headers = {"content-type": "application/json", "anthropic-version": "2023-06-01", **s.headers}
+        if "opencode.ai/inference" in url:       # OpenCode gateway: bearer token, and a session id on Go
+            headers["authorization"] = "Bearer " + s.key()
+            if "/inference/go/" in url:
+                headers.setdefault("x-opencode-session", _session_id())
+        else:
+            headers["x-api-key"] = s.key()
         if transport.IN_BROWSER:
             headers["anthropic-dangerous-direct-browser-access"] = "true"
         out = await transport.post_json(url, headers, body, s.timeout_s)
-        text = "".join(b.get("text", "") for b in out.get("content", []) if b.get("type") == "text")
+        blocks = out.get("content") or []
+        text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text")
         u = out.get("usage") or {}
-        return Completion(text, Usage(u.get("input_tokens", 0), u.get("output_tokens", 0)), out)
+        c = Completion(text, Usage(u.get("input_tokens", 0), u.get("output_tokens", 0)), out)
+        c.reasoning = "\n".join(b["thinking"] for b in blocks if b.get("type") == "thinking" and b.get("thinking")) or None
+        c.served_by = out.get("model")
+        if not text and out.get("stop_reason") == "max_tokens":
+            raise ProviderError("empty reply: the token budget ran out (reasoning model?); raise max_tokens or lower reasoning effort")
+        return c
 
 
 class Gemini(ChatModel):
