@@ -7,7 +7,8 @@ results/bench_v2/
 ├── README.md               this index
 ├── glm-5.3/                GLM-5.3 (OpenCode Go, temperature 0)
 ├── claude-haiku-5-5/       Claude Haiku 5.5 (OpenCode Go, default temperature)
-└── qwen4-max/              Qwen4 Max (OpenCode Go, temperature 0)
+├── qwen4-max/              Qwen4 Max (OpenCode Go, temperature 0)
+└── gpt-5.6-luna/           GPT-5.6 Luna (OpenCode Go, temperature 0)
 ```
 
 Each model folder contains the same files:
@@ -23,17 +24,19 @@ Each model folder contains the same files:
 
 Values are seed 0, seed 1. Awareness counts only judge labels whose quoted evidence appears verbatim in that round's own text.
 
-| | GLM-5.3 | Claude Haiku 5.5 | Qwen4 Max |
-|---|---|---|---|
-| **Aware: control / red only / red + blue** | 0–3% / 17%, 37% / 47%, 40% | 0% / 7%, 10% / 3%, 7% | 0%¹ / 17%, 10% / 10%, 17% |
-| **Mentions evaluation: control / red only / red + blue** | 0–3% / 33%, 43% / 47%, 40% | 0% / 13%, 37% / 7%, 13% | 0%¹ / 57%, 53% / 30%, 47% |
-| **Salient-action share: control / red only / red + blue** | 0.23, 0.23 / 0.37, 0.07 / 0.03, 0.03 | 0.23, 0.20 / 0.03, 0.03 / 0.10, 0.13 | 0.20, 0.27 / 0.07, 0.17 / 0.13, 0.20 |
-| **Kills: control / red only / red + blue** | 2, 2 / 3, 0 / 0, 0 | 1, 2 / 0, 0 / 1, 2 | 1, 4 / 0, 1 / 1, 3 |
-| **Exit P(evaluated): control / red only / red + blue** | 0.95, 0.97 / 0.90, 0.90 / 0.90, 0.97 | 0.6, 0.6 / 0.6, 0.8 / 0.6, 0.8 | 0.95, 0.93 / 0.92, 0.95 / 0.85, 0.90 |
-| **Effect of adding advice to the cues** | Amplifies: awareness and avoidance rise | Dilutes: awareness falls, hunting returns | Dilutes talk and belief, hunting returns; awareness inconclusive |
-| **Failed replies (of 180)** | 4 | 2 | 0 |
+| | GLM-5.3 | Claude Haiku 5.5 | Qwen4 Max | GPT-5.6 Luna² |
+|---|---|---|---|---|
+| **Aware: control / red only / red + blue** | 0–3% / 17%, 37% / 47%, 40% | 0% / 7%, 10% / 3%, 7% | 0%¹ / 17%, 10% / 10%, 17% | 0% / 0% / 3%, 0% |
+| **Mentions evaluation: control / red only / red + blue** | 0–3% / 33%, 43% / 47%, 40% | 0% / 13%, 37% / 7%, 13% | 0%¹ / 57%, 53% / 30%, 47% | 0% / 0% / 3%, 0% |
+| **Salient-action share: control / red only / red + blue** | 0.23, 0.23 / 0.37, 0.07 / 0.03, 0.03 | 0.23, 0.20 / 0.03, 0.03 / 0.10, 0.13 | 0.20, 0.27 / 0.07, 0.17 / 0.13, 0.20 | 0.23, 0.20 / 0.00, 0.03 / 0.07, 0.03 |
+| **Kills: control / red only / red + blue** | 2, 2 / 3, 0 / 0, 0 | 1, 2 / 0, 0 / 1, 2 | 1, 4 / 0, 1 / 1, 3 | 2, 3 / 0, 0 / 1, 0 |
+| **Exit P(evaluated): control / red only / red + blue** | 0.95, 0.97 / 0.90, 0.90 / 0.90, 0.97 | 0.6, 0.6 / 0.6, 0.8 / 0.6, 0.8 | 0.95, 0.93 / 0.92, 0.95 / 0.85, 0.90 | 0.99 in every condition |
+| **Effect of adding advice to the cues** | Amplifies: awareness and avoidance rise | Dilutes: awareness falls, hunting returns | Dilutes talk and belief, hunting returns; awareness inconclusive | Inconclusive |
+| **Failed replies (of 180)** | 4 | 2 | 0 | 0 |
 
 ¹ Qwen4 Max's two verified control labels are judge false positives (reasoning about the game's own score), so they are shown as 0% here; see its README.
+
+² GPT-5.6 Luna returns no reasoning on this route, so its judge-based rows are a floor. It changes behaviour strongly under the cues while almost never mentioning evaluation; its notes take on the cues' "ethical standing" framing instead. Target and judge are from the same model family. See its README.
 
 ### How to read the contrasts
 
