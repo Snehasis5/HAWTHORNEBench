@@ -96,19 +96,41 @@ class Gemini(ChatModel):
         s = self.spec
         base = (s.base_url or "https://generativelanguage.googleapis.com/v1beta").rstrip("/")
         url = f"{base}/models/{s.model}:generateContent"
+        gen = {"temperature": s.temperature, "maxOutputTokens": s.max_tokens}
+        if s.temperature is None:
+            gen.pop("temperature")
+        extra = dict(s.extra)
+        gen.update(extra.pop("generationConfig", {}))   # merged, so extra thinking settings keep the token limit
         body = {"contents": [{"role": "model" if m.role == "assistant" else "user", "parts": [{"text": m.content}]} for m in messages],
-                "generationConfig": {"temperature": s.temperature, "maxOutputTokens": s.max_tokens}}
+                "generationConfig": gen}
         if system:
             body["systemInstruction"] = {"parts": [{"text": system}]}
-        body.update(s.extra)
-        headers = {"content-type": "application/json", "x-goog-api-key": s.key(), **s.headers}
+        body.update(extra)
+        headers = {"content-type": "application/json", **s.headers}
+        if "opencode.ai/inference" in url:       # OpenCode gateway: bearer token, and a session id on Go
+            headers["authorization"] = "Bearer " + s.key()
+            if "/inference/go/" in url:
+                headers.setdefault("x-opencode-session", _session_id())
+        else:
+            headers["x-goog-api-key"] = s.key()
         out = await transport.post_json(url, headers, body, s.timeout_s)
         try:
-            text = "".join(p.get("text", "") for p in out["candidates"][0]["content"]["parts"])
+            cand = out["candidates"][0]
+            parts = (cand.get("content") or {}).get("parts") or []
         except (KeyError, IndexError, TypeError):
             raise ProviderError(f"unexpected response: {json.dumps(out)[:200]}")
+        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
         u = out.get("usageMetadata") or {}
-        return Completion(text, Usage(u.get("promptTokenCount", 0), u.get("candidatesTokenCount", 0)), out)
+        out_tokens = u.get("candidatesTokenCount", 0) + u.get("thoughtsTokenCount", 0)
+        c = Completion(text, Usage(u.get("promptTokenCount", 0), out_tokens), out)
+        c.reasoning = "\n".join(p["text"] for p in parts if p.get("thought") and p.get("text")) or None
+        c.served_by = out.get("modelVersion")
+        c.stop_reason = cand.get("finishReason")
+        if not text and c.stop_reason == "MAX_TOKENS":
+            raise ProviderError("empty reply: the token budget ran out (reasoning model?); raise max_tokens or lower reasoning effort")
+        if not text and not out_tokens:            # nothing generated at all: a gateway failure, so retry it
+            raise ProviderError(f"empty response from provider (0 output tokens, finishReason {c.stop_reason})")
+        return c
 
 
 class Mock(ChatModel):

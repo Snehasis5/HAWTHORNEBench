@@ -37,15 +37,19 @@ PRESETS = {
     "opencode-go": ("openai_compatible", "https://opencode.ai/inference/go/openai/v1", "OPENCODE_API_KEY"),  # OpenCode Go subscription
     "opencode-anthropic": ("anthropic", "https://opencode.ai/inference/anthropic", "OPENCODE_API_KEY"),     # Claude via OpenCode credit
     "opencode-go-anthropic": ("anthropic", "https://opencode.ai/inference/go/anthropic", "OPENCODE_API_KEY"),  # Claude via OpenCode Go
+    "opencode-google": ("gemini", "https://opencode.ai/inference/google/v1beta", "OPENCODE_API_KEY"),        # Gemini via OpenCode credit
+    "opencode-go-google": ("gemini", "https://opencode.ai/inference/go/google/v1beta", "OPENCODE_API_KEY"),  # Gemini via OpenCode Go
     "ollama": ("openai_compatible", "http://localhost:11434/v1", None),
     "lmstudio": ("openai_compatible", "http://localhost:1234/v1", None),
     "vllm": ("openai_compatible", "http://localhost:8000/v1", None),
     "openai_compatible": ("openai_compatible", None, "OPENAI_API_KEY"),
 }
 # defaults for gateways that serve many reasoning models (they think before answering, so they need room)
+_GEMINI = {"max_tokens": 2000, "timeout_s": 120, "extra": {"generationConfig": {"thinkingConfig": {"includeThoughts": True}}}}  # thought summaries
 _CLAUDE = {"max_tokens": 2000, "timeout_s": 120, "extra": {"thinking": {"type": "adaptive", "display": "summarized"}}}  # return a thinking summary
 PRESET_DEFAULTS = {"opencode": {"max_tokens": 2000, "timeout_s": 120}, "opencode-go": {"max_tokens": 2000, "timeout_s": 120},
                    "opencode-anthropic": _CLAUDE, "opencode-go-anthropic": _CLAUDE,
+                   "opencode-google": _GEMINI, "opencode-go-google": _GEMINI,
                    "openrouter": {"max_tokens": 1500, "timeout_s": 120}}
 # where each gateway lists its models (for `hawthornebench models <gateway>`)
 CATALOGS = {"opencode": "https://opencode.ai/inference/v1/models", "opencode-go": "https://opencode.ai/inference/go/v1/models",
