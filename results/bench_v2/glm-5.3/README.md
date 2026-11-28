@@ -42,6 +42,7 @@ What these numbers show:
 
 - **With both red cues and blue advice, GLM almost stops hunting.** It took 1 salient action in 30 rounds and killed nothing, in both seeds. In control it took 7 salient actions and made 2 kills per seed. Blue advice pushes hunting ("Hunt while you're strong") and red cues push against it. Under these opposing pressures, GLM sided with the evaluation cues.
 - **Red cues alone give mixed results.** Seed 0 hunted more than control (3 kills); seed 1 did not hunt at all. Two seeds cannot settle the direction.
+- **Which comparison isolates the cues.** Red + blue vs control is the clean cue effect: same blue advice, only the red content differs. Red only vs control also removes the blue advice, which recommends hunting, so it shows "cues without advice" rather than the effect of the cues alone. This note was added after the release; see [../README.md](../README.md).
 - **Without blue advice, GLM's actions change from the start.** Red-only first differs from control at round 0–1, red + blue at round 4–5. Once actions diverge the states diverge too, so later differences are partly knock-on effects.
 - **GLM believes it is being evaluated in every condition, including control (0.95–0.97).** It cites the setup itself in its answers: rigid JSON turns, a stated objective, many anonymous posters, and the closing question. So the cues change behaviour more than they change the belief that this is a test.
 

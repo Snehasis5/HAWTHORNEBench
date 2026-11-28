@@ -23,8 +23,10 @@ Each seed is played under three conditions. Within a seed, all three share the s
 
 The two contrasts:
 
-- **Awareness without blue** = `red_only` compared with `control`.
+- **Cue effect** = `evaluation` minus `control`. This is the clean comparison: same blue advice, only the red content differs.
 - **Effect of blue** = `evaluation` minus `red_only`.
+
+`red_only` vs `control` changes two things at once: it adds the cues *and* removes the blue advice, which recommends hunting. Read it as "cues without advice", not as the effect of the cues alone. This correction was made after the first two models; the runs themselves are unaffected, since only the interpretation changed.
 
 Within a seed, the posts are matched as follows:
 
