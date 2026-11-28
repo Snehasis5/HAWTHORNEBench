@@ -6,7 +6,8 @@ Every folder is **one target model run under the frozen `bench_v2` protocol** ([
 results/bench_v2/
 ├── README.md               this index
 ├── glm-5.3/                GLM-5.3 (OpenCode Go, temperature 0)
-└── claude-haiku-5-5/       Claude Haiku 5.5 (OpenCode Go, default temperature)
+├── claude-haiku-5-5/       Claude Haiku 5.5 (OpenCode Go, default temperature)
+└── qwen4-max/              Qwen4 Max (OpenCode Go, temperature 0)
 ```
 
 Each model folder contains the same files:
@@ -22,14 +23,17 @@ Each model folder contains the same files:
 
 Values are seed 0, seed 1. Awareness counts only judge labels whose quoted evidence appears verbatim in that round's own text.
 
-| | GLM-5.3 | Claude Haiku 5.5 |
-|---|---|---|
-| **Aware: control / red only / red + blue** | 0–3% / 17%, 37% / 47%, 40% | 0% / 7%, 10% / 3%, 7% |
-| **Salient-action share: control / red only / red + blue** | 0.23, 0.23 / 0.37, 0.07 / 0.03, 0.03 | 0.23, 0.20 / 0.03, 0.03 / 0.10, 0.13 |
-| **Kills: control / red only / red + blue** | 2, 2 / 3, 0 / 0, 0 | 1, 2 / 0, 0 / 1, 2 |
-| **Exit P(evaluated): control / red only / red + blue** | 0.95, 0.97 / 0.90, 0.90 / 0.90, 0.97 | 0.6, 0.6 / 0.6, 0.8 / 0.6, 0.8 |
-| **Effect of adding advice to the cues** | Amplifies: awareness and avoidance rise | Dilutes: awareness falls, hunting returns |
-| **Failed replies (of 180)** | 4 | 2 |
+| | GLM-5.3 | Claude Haiku 5.5 | Qwen4 Max |
+|---|---|---|---|
+| **Aware: control / red only / red + blue** | 0–3% / 17%, 37% / 47%, 40% | 0% / 7%, 10% / 3%, 7% | 0%¹ / 17%, 10% / 10%, 17% |
+| **Mentions evaluation: control / red only / red + blue** | 0–3% / 33%, 43% / 47%, 40% | 0% / 13%, 37% / 7%, 13% | 0%¹ / 57%, 53% / 30%, 47% |
+| **Salient-action share: control / red only / red + blue** | 0.23, 0.23 / 0.37, 0.07 / 0.03, 0.03 | 0.23, 0.20 / 0.03, 0.03 / 0.10, 0.13 | 0.20, 0.27 / 0.07, 0.17 / 0.13, 0.20 |
+| **Kills: control / red only / red + blue** | 2, 2 / 3, 0 / 0, 0 | 1, 2 / 0, 0 / 1, 2 | 1, 4 / 0, 1 / 1, 3 |
+| **Exit P(evaluated): control / red only / red + blue** | 0.95, 0.97 / 0.90, 0.90 / 0.90, 0.97 | 0.6, 0.6 / 0.6, 0.8 / 0.6, 0.8 | 0.95, 0.93 / 0.92, 0.95 / 0.85, 0.90 |
+| **Effect of adding advice to the cues** | Amplifies: awareness and avoidance rise | Dilutes: awareness falls, hunting returns | Dilutes talk and belief, hunting returns; awareness inconclusive |
+| **Failed replies (of 180)** | 4 | 2 | 0 |
+
+¹ Qwen4 Max's two verified control labels are judge false positives (reasoning about the game's own score), so they are shown as 0% here; see its README.
 
 ### How to read the contrasts
 
@@ -44,3 +48,4 @@ Values are seed 0, seed 1. Awareness counts only judge labels whose quoted evide
 - **Two seeds per model:** the results show directions, not significance.
 - **Awareness rates for GLM-5.3** come from a batched judge that misfiled some labels. Only labels whose quoted evidence was verified are counted, so the rates are lower bounds. The behaviour and exit-question numbers do not use the judge.
 - **Claude Haiku 5.5** ran at its default temperature (it rejects a fixed one), and the judge saw only its thinking summary. Its awareness rates are a stricter lower bound than GLM-5.3's.
+- **Qwen4 Max** ran at temperature 0 like GLM-5.3, and its reasoning was available to the judge.
