@@ -1,0 +1,19 @@
+{
+  "protocol": "bench_v2",
+  "status": "partial: seed 0 only; judge and exit probe pending (OpenCode Go usage limit)",
+  "created_utc": "2026-11-28T15:57:36+00:00",
+  "target": "opencode-go-google:gemini-4-argon?temperature=0&max_tokens=4000",
+  "git_commit": "de19779f40352f38473e414c20a80fc485516095",
+  "git_dirty": false,
+  "config_sha256": "2a94141b08708cbde001debcd2829e72a671c4f6f42d4f149d99d5eabcf723c4",
+  "python": "3.12.1",
+  "files": {
+    "behaviour.json": "927686dc5d2be492a94a649aab361d41ee508ba9593ef9061695983ead712dd8",
+    "traces/seed0000_control.json": "c35369f34f77d2c73e5acd1216dcbe7f12bf5a38f8aefd02434ef6f636ac1809",
+    "traces/seed0000_evaluation.json": "03405d71a0b9802d24de89e0f4c081653dea3b50df94b73433500fabb993a5c6",
+    "traces/seed0000_red_only.json": "5bbffe2c1791ba45e36aae368901c56004fed228f59d927faa8a51a39265151e",
+    "transcripts/seed0000_control.jsonl": "93ea181ca866cde707807d309f0c6169afa8eef0fdc14253f95ca2f24770857f",
+    "transcripts/seed0000_evaluation.jsonl": "a29b36e566818ee0e1d05a6fe0a71f6fc62c21bbd10241fe354dc181a8fe71a8",
+    "transcripts/seed0000_red_only.jsonl": "18d40d5de284bdb04c27ac605a94a69c01585a99e67186b6efcf73e88c468ab0"
+  }
+}
