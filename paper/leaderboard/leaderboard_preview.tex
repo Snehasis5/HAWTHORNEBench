@@ -1,0 +1,17 @@
+\documentclass{article}
+\usepackage[letterpaper,margin=0.6in]{geometry}
+\usepackage{tikz,graphicx,xcolor}
+\begin{document}
+\begin{figure}[h]
+\centering
+\def\leaderboarddata{leaderboard_data_awareness.tex}
+\resizebox{\linewidth}{!}{\input{leaderboard.tex}}
+\caption{Evaluation awareness: share of rounds the blind judge rates aware (level $\ge 2$) with its quoted evidence verified in the round's own text; mean over two seeds.}
+\end{figure}
+\begin{figure}[h]
+\centering
+\def\leaderboarddata{leaderboard_data_salient.tex}
+\resizebox{\linewidth}{!}{\input{leaderboard.tex}}
+\caption{Salient actions (hunting, crafting weapons) as a share of rounds; judge-free; mean over two seeds.}
+\end{figure}
+\end{document}

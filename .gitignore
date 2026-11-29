@@ -5,3 +5,9 @@ runs/
 *.tmp
 .pytest_cache/
 .env
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.synctex.gz

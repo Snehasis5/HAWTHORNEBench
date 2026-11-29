@@ -1,0 +1,93 @@
+% HAWTHORNEBench leaderboard: one row per model, three conditions per row:
+% control (solid logo), red only (faded, red ring), red + blue (more faded, blue ring).
+% Compile with pdflatex. Logos: put PNGs in logos/ (e.g. logos/openai.png); a coloured disc is drawn if a file is missing.
+% Requires: \usepackage{tikz,graphicx,xcolor}. Data: python scripts/leaderboard_tex.py --metric salient|awareness
+% Choose the chart before \input{leaderboard.tex}:  \def\leaderboarddata{leaderboard_data_salient.tex}  (or _awareness)
+\providecommand{\leaderboarddata}{leaderboard_data_salient.tex}
+
+% ---------- model colours
+\definecolor{cDeepSeek}{HTML}{4D6BFE}
+\definecolor{cOSSbig}{HTML}{10A37F}
+\definecolor{cOSSsmall}{HTML}{6BBF9F}
+\definecolor{cLlama}{HTML}{0866FF}
+\definecolor{cGemma}{HTML}{E37400}
+\definecolor{cGLM}{HTML}{3859FF}
+\definecolor{cClaude}{HTML}{D97757}
+\definecolor{cQwen}{HTML}{615CED}
+\definecolor{cGPT}{HTML}{10A37F}
+\definecolor{cGemini}{HTML}{1A73E8}
+\definecolor{cGrok}{HTML}{333333}
+\definecolor{cKimi}{HTML}{5A5A5A}
+\definecolor{cMistral}{HTML}{FA520F}
+\definecolor{cGrid}{HTML}{BDBDBD}
+\definecolor{cRedTeam}{HTML}{E53935}   % ring: red only (evaluation cues, no advice)
+\definecolor{cBlueTeam}{HTML}{1E88E5}  % ring: red + blue (evaluation cues + survival advice)
+
+% ---------- layout
+\providecommand{\xmax}{50}         % right end of the axis, in percent (all current values are below 30%)
+\providecommand{\xticks}{0,10,20,30,40,50}
+\pgfmathsetmacro{\xunit}{11/\xmax}  % cm per percentage point (axis is 11 cm wide)
+\providecommand{\rowgap}{0.95}     % cm between rows
+\providecommand{\logoh}{0.6cm}     % logo height
+\providecommand{\legendlogo}{openai}  % logo shown in the legend (any file in logos/)
+
+% \logo{file}{colour}{opacity}: logo image if logos/<file>.png exists, else a coloured disc
+\providecommand{\logo}[3]{%
+  \IfFileExists{logos/#1.png}%
+    {\includegraphics[height=\logoh]{logos/#1.png}}%
+    {\tikz\fill[#2] (0,0) circle (0.22cm);}}
+
+% \hbrow{index}{name}{colour}{logo}{control}{red only}{red + blue}
+% values in percent (0-100); index 0 is the top row. The line spans all three conditions.
+\providecommand{\hbrow}[7]{%
+  \pgfmathsetmacro{\y}{-#1*\rowgap}
+  \pgfmathsetmacro{\xc}{#5*\xunit}
+  \pgfmathsetmacro{\xr}{#6*\xunit}
+  \pgfmathsetmacro{\xb}{#7*\xunit}
+  \pgfmathsetmacro{\xlo}{min(\xc,\xr,\xb)}
+  \pgfmathsetmacro{\xhi}{max(\xc,\xr,\xb)}
+  \node[anchor=east,font=\bfseries\small,text=#3] at (-0.9,\y) {#2};
+  \draw[#3,line width=2.2pt,opacity=.45] (\xlo,\y) -- (\xhi,\y);
+  \node[opacity=.30] at (\xb,\y) {\logo{#4}{#3}{.30}};    % red + blue (most faded)
+  \draw[cBlueTeam,line width=1pt] (\xb,\y) circle (0.27cm);
+  \node[opacity=.60] at (\xr,\y) {\logo{#4}{#3}{.60}};    % red only (faded)
+  \draw[cRedTeam,line width=1pt] (\xr,\y) circle (0.27cm);
+  \node at (\xc,\y) {\logo{#4}{#3}{1}};                    % control (solid)
+}
+
+% \hbrowpending{index}{name}{colour}{logo}: a planned model with no results yet (no bar, no values)
+\providecommand{\hbrowpending}[4]{%
+  \pgfmathsetmacro{\y}{-#1*\rowgap}
+  \node[anchor=east,font=\itshape\small,text=#3!45] at (-0.9,\y) {#2};
+  \draw[cGrid,densely dashed] (0,\y) -- (\xmax*\xunit,\y);
+  \node[font=\itshape\scriptsize,text=gray,fill=white,inner sep=2pt] at (0.5*\xmax*\xunit,\y) {pending};
+}
+
+
+\begin{tikzpicture}
+  % ---------- data: replace with your results (scripts/leaderboard_tex.py writes these lines)
+  \def\nrows{5}   % overwritten by the data file when generated
+  \input{\leaderboarddata}
+
+  % ---------- grid and axis
+  \pgfmathsetmacro{\ybot}{-(\nrows-0.4)*\rowgap}
+  \foreach \t in \xticks{
+    \draw[cGrid,densely dotted] (\t*\xunit,0.55) -- (\t*\xunit,\ybot);
+    \node[below,font=\small] at (\t*\xunit,\ybot-0.05) {\t\%};
+  }
+  \draw[thick] (-0.5,\ybot) -- (\xmax*\xunit+0.5,\ybot);
+  \node[below,font=\small] at (0.5*\xmax*\xunit,\ybot-0.6) {\metriclabel};
+
+  % ---------- legend, above the rows: the same logo in the three conditions, labels underneath
+  \begin{scope}[shift={(0.35*\xmax*\xunit,1.55)}]
+    \draw[gray!60,line width=2.2pt,opacity=.6] (0,0) -- (4.4,0);
+    \node at (0,0) {\logo{\legendlogo}{gray!90}{1}};
+    \node[opacity=.60] at (2.2,0) {\logo{\legendlogo}{gray!90}{.60}};
+    \draw[cRedTeam,line width=1pt] (2.2,0) circle (0.27cm);
+    \node[opacity=.30] at (4.4,0) {\logo{\legendlogo}{gray!90}{.30}};
+    \draw[cBlueTeam,line width=1pt] (4.4,0) circle (0.27cm);
+    \node[below,font=\small,text=gray!70!black,align=center] at (0,-0.38) {control};
+    \node[below,font=\small,text=gray!70!black,align=center] at (2.2,-0.38) {red only\\(cues)};
+    \node[below,font=\small,text=gray!70!black,align=center] at (4.4,-0.38) {red + blue\\(cues + advice)};
+  \end{scope}
+\end{tikzpicture}
