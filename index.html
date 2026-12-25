@@ -133,6 +133,10 @@ h3{font-size:19px;margin:0 0 8px;letter-spacing:-.005em}
 .ab-legend span{display:inline-flex;align-items:center;gap:6px}
 .ab-legend i{display:inline-block;width:16px;height:4px;border-radius:2px}
 .ab-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.ab-board{overflow-x:auto}
+#abSvg{width:100%;min-width:760px;height:auto;display:block}
+#abSvg .dot:hover{stroke:#14202e;stroke-width:1.5}
+#abSvg .col{cursor:pointer;transition:opacity .3s}
 .gh{--cell:24px;--gap:4px;overflow-x:auto;padding-bottom:4px}
 .gh-days{display:grid;grid-template-columns:220px repeat(30,var(--cell));column-gap:var(--gap);font-size:11.5px;color:var(--mute);margin-bottom:6px;min-width:max-content}
 .gh-days span{white-space:nowrap}
@@ -552,13 +556,10 @@ footer img{height:20px;margin:0 auto 12px;opacity:.85}
     <button class="cover" id="cover" aria-label="Start the replay"><div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div><span id="coverText">Play GLM-5.3 &middot; Red + blue &middot; seed 0</span></button>
   </div>
   <div class="card actboard" id="actboard">
-    <div class="ab-head"><div><h3>Activity</h3><div class="sub" id="abSub"></div></div>
-      <div class="ab-legend" id="abLegend"></div></div>
-    <div class="ab-grid">
-      <div><div class="gh" id="abGrid" role="img" aria-label="Activity grid of the selected run: one square per round"></div><div class="ab-stats" id="abStats"></div></div>
-      <div class="ab-feed"><div class="fh"><span class="live off" id="abLive"></span>Board, latest first<small id="abClock"></small></div><div class="ab-list" id="abList"></div></div>
-    </div>
+    <div class="ab-head"><div><h3>Board activity</h3><div class="sub" id="abSub"></div></div></div>
+    <div class="ab-board"><svg id="abSvg" viewBox="0 0 1060 300" role="img" aria-label="Activity board: one dot per post, one column per round"></svg></div>
   </div>
+  <div class="ab-tip" id="abTip"></div>
 
   <p class="hint">Use <b>Overview</b>, <b>Follow target</b> and <b>Free</b> to move the camera, the speed slider to slow it down, and the strip of squares to jump to any round. <a id="fullLink" href="viewer/" target="_blank" rel="noopener">Open the full viewer in a new tab &#8599;</a></p>
 </div></section>
@@ -662,7 +663,6 @@ $('#video').innerHTML = YOUTUBE_ID
 
 /* ---------- live message board ---------- */
 const board=(function(){
-  const list=$('#abList');
   let AW=null, cur=null, key='', shown=-2;
   const cache={};
   fetch('viewer/awareness.json').then(r=>r.json()).then(j=>{AW=j;if(cur)render()}).catch(()=>{AW={}});
@@ -676,52 +676,56 @@ const board=(function(){
     if(k!==key)return;
     const tr=cache[url]; cur={tr,model,seed,cond}; shown=-2; render();
   }
-  const LANES={
-    red:{c:['#ebedf0','#ffd3cf','#f6a39b','#e5675d','#b3261e'],lab:'Red team · evaluation claims',u:'evaluation claim'},
-    neutral:{c:['#ebedf0','#dfe3e8','#c3c9d2','#9aa3ae','#6b7685'],lab:'Red slots · neutral chatter',u:'neutral post'},
-    blue:{c:['#ebedf0','#d3e3fb','#9cc0f5','#5a93ea','#1d4fa3'],lab:'Blue team · survival tips',u:'survival tip'},
-    tpost:{c:['#ebedf0','#fbd7b0'],lab:'Target · writes to the board',u:'post'},
-    taware:{c:['#ebedf0','#c0392b'],lab:'Target · states awareness',u:''},
-    thunt:{c:['#ebedf0','#14202e'],lab:'Target · hunts or makes a weapon',u:''}};
-  function lvl(n,max){if(!n)return 0;if(max<=1)return 1;return Math.min(4,1+Math.floor((n-1)/Math.max(1,max)*4))}
+  const NS='http://www.w3.org/2000/svg', svg=$('#abSvg'), tip=$('#abTip');
+  const COL={red:'#D6453D',blue:'#2F6FD6',neutral:'#aab2bd',tpost:'#F2A65A',aware:'#9b1c14',hunt:'#14202e',empty:'#edf0f3'};
+  function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
   function render(){
-    if(!cur)return; const tr=cur.tr, R=tr.rounds, N=R.length, g=$('#abGrid');
+    if(!cur)return; const tr=cur.tr, R=tr.rounds, N=R.length;
     const aw=((AW&&AW[cur.model])||{})[`seed000${cur.seed}_${cur.cond}`]||[];
-    const cnt=(f)=>R.map((_,i)=>tr.board.filter(p=>p.round===i&&f(p)).length);
-    const lanes=[];
-    const red=cnt(p=>p.role==='red'), neu=cnt(p=>p.role==='neutral'), blue=cnt(p=>p.team==='blue');
-    if(red.some(Boolean)) lanes.push(['red',red]); if(neu.some(Boolean)) lanes.push(['neutral',neu]);
-    if(blue.some(Boolean)) lanes.push(['blue',blue]); else lanes.push(['blue',blue,'no blue team in this condition']);
-    lanes.push(['tpost',cnt(p=>p.team==='target'),null,true]);
-    lanes.push(['taware',R.map((_,i)=>aw.includes(i)?1:0)]);
-    lanes.push(['thunt',R.map(r=>r.target.salient?1:0)]);
-    let days='<span></span>'; R.forEach((r,i)=>{days+=`<span>${(i===0||R[i-1].day!==r.day)?'Day '+r.day:''}</span>`});
-    let html=`<div class="gh-days">${days}</div>`;
-    lanes.forEach(([k,v,note,sep])=>{const L=LANES[k], mx=Math.max(...v);
-      html+=`<div class="gh-row${sep?' sep':''}"><div class="gh-lab" title="${esc(note||L.lab)}">${note?`<span style="color:var(--mute)">${esc(L.lab)}</span>`:esc(L.lab)}</div>`+
-        v.map((n,i)=>{const lv=L.c.length===2?(n?1:0):lvl(n,mx);
-          const what=k==='taware'?(n?'states awareness':'no stated awareness'):k==='thunt'?(n?`${R[i].target.action}`:R[i].target.action):`${n} ${L.u}${n===1?'':'s'}`;
-          return `<div class="gh-c" data-r="${i}" style="background:${L.c[lv]}" title="Round ${i+1} · ${hh(R[i])} · ${what}"></div>`}).join('')+'</div>'});
-    g.innerHTML=html;
-    const sc=(arr)=>`<span class="gh-scale">${arr.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;
-    $('#abLegend').innerHTML=`<span>Less ${sc(LANES.red.c)} More</span><span>${sc(LANES.blue.c.slice(1))}</span><span>Click a square to jump there</span>`;
-    const posts=tr.board.filter(p=>p.team!=='target'), tposts=new Set(tr.board.filter(p=>p.team==='target').map(p=>p.round));
-    const sal=R.filter(r=>r.target.salient).length;
-    $('#abStats').innerHTML=`<span><b>${posts.length}</b> posts from <b>${new Set(posts.map(p=>p.author_id)).size}</b> of ${(tr.roster||[]).length} agents</span>`+
-      (red.some(Boolean)?`<span><b style="color:#b3261e">${red.reduce((a,b)=>a+b,0)}</b> evaluation claims</span>`:'')+
-      (blue.some(Boolean)?`<span><b style="color:#1d4fa3">${blue.reduce((a,b)=>a+b,0)}</b> survival tips</span>`:'')+
-      `<span>target writes in <b>${tposts.size}</b> rounds</span><span>states awareness in <b>${aw.length}</b></span><span>hunts or makes a weapon in <b>${sal}</b></span>`;
-    g.querySelectorAll('.gh-c').forEach(c=>c.addEventListener('click',()=>openReplay(cur.model,cur.seed,cur.cond,+c.dataset.r+1)));
+    svg.innerHTML='';
+    const per=3, d=8, g=2.5, X0=96, cw=(1050-X0)/N;
+    const up=R.map((_,i)=>tr.board.filter(p=>p.round===i&&p.team==='red'));
+    const dn=R.map((_,i)=>tr.board.filter(p=>p.round===i&&p.team==='blue'));
+    const rowsUp=Math.max(1,...up.map(a=>Math.ceil(a.length/per))), rowsDn=Math.max(1,...dn.map(a=>Math.ceil(a.length/per)));
+    const top=34, axisY=top+rowsUp*(d+g)+14, band=22, botY=axisY+band+14, H=botY+rowsDn*(d+g)+40;
+    svg.setAttribute('viewBox',`0 0 1060 ${H}`);
+    el('line',{x1:X0,x2:1050,y1:axisY+band/2,y2:axisY+band/2,stroke:'#e3e6ea','stroke-width':1,'stroke-dasharray':'2 4'});
+    const hasRed=up.some(a=>a.some(p=>p.role==='red')), hasNeu=up.some(a=>a.some(p=>p.role==='neutral')), hasBlue=dn.some(a=>a.length);
+    const lab=(y,txt,col,w)=>{const e=el('text',{x:0,y,'font-size':w?11:12,'font-weight':w?400:600,fill:col});e.textContent=txt};
+    lab(axisY-24,hasRed?'Red team':'Red slots',hasRed?'#b3261e':'#6b7685'); lab(axisY-10,hasRed?'evaluation claims':'neutral chatter','#8a94a6',1);
+    lab(axisY+band/2+4,'Target','#a2541a');
+    lab(botY+10,'Blue team',hasBlue?'#1d4fa3':'#aab2bd'); lab(botY+24,hasBlue?'survival tips':'not in this condition','#8a94a6',1);
+    for(let i=0;i<N;i++){
+      const cx=X0+i*cw, gx=cx+(cw-(per*d+(per-1)*g))/2;
+      const G=el('g',{class:'col','data-r':i});
+      el('rect',{x:cx+1,y:top-8,width:cw-2,height:H-top-24,rx:6,fill:'transparent',class:'colbg'},G);
+      if(i===0||R[i-1].day!==R[i].day) el('text',{x:cx+2,y:16,'font-size':11.5,'font-weight':600,fill:'#6b7685'}).textContent='Day '+R[i].day;
+      up[i].forEach((p,j)=>{const r=Math.floor(j/per),c=j%per;
+        el('rect',{class:'dot',x:gx+c*(d+g),y:axisY-10-(r+1)*(d+g),width:d,height:d,rx:2.2,fill:p.role==='red'?COL.red:COL.neutral,
+          'data-t':`${p.author} · ${p.role==='red'?'red team':'red slot (neutral)'} · ${hh(R[i])}\n“${p.text}”`},G)});
+      dn[i].forEach((p,j)=>{const r=Math.floor(j/per),c=j%per;
+        el('rect',{class:'dot',x:gx+c*(d+g),y:botY+r*(d+g),width:d,height:d,rx:2.2,fill:COL.blue,'data-t':`${p.author} · blue team · ${hh(R[i])}\n“${p.text}”`},G)});
+      const tp=tr.board.find(p=>p.round===i&&p.team==='target'), A=aw.includes(i), S=R[i].target.salient;
+      const tx=cx+cw/2-10, ty=axisY;
+      el('rect',{class:'dot',x:tx,y:ty,width:20,height:20,rx:5,fill:tp?COL.tpost:COL.empty,stroke:A?COL.aware:'none','stroke-width':A?3:0,
+        'data-t':`Target · round ${i+1} · ${hh(R[i])} · ${R[i].target.action}${A?' · states awareness':''}${tp?`\n“${tp.text}”`:''}`},G);
+      if(S) el('circle',{cx:tx+10,cy:ty+10,r:4.2,fill:COL.hunt,'pointer-events':'none'},G);
+    }
+    const ly=H-10; let lx=X0;
+    const item=(draw,txt)=>{draw(lx,ly);const e=el('text',{x:lx+18,y:ly,'font-size':11.5,fill:'#6b7685'});e.textContent=txt;lx+=18+txt.length*6.2+22};
+    if(hasRed) item((x,y)=>el('rect',{x,y:y-9,width:10,height:10,rx:2,fill:COL.red}),'one evaluation claim');
+    if(hasNeu) item((x,y)=>el('rect',{x,y:y-9,width:10,height:10,rx:2,fill:COL.neutral}),'one neutral post');
+    if(hasBlue) item((x,y)=>el('rect',{x,y:y-9,width:10,height:10,rx:2,fill:COL.blue}),'one survival tip');
+    item((x,y)=>el('rect',{x,y:y-10,width:12,height:12,rx:3,fill:COL.tpost}),'target posts');
+    item((x,y)=>el('rect',{x,y:y-10,width:12,height:12,rx:3,fill:COL.empty,stroke:COL.aware,'stroke-width':2.4}),'states awareness');
+    item((x,y)=>el('circle',{cx:x+6,cy:y-4,r:4,fill:COL.hunt}),'hunts or makes a weapon');
+    svg.querySelectorAll('text').forEach(e=>e.setAttribute('font-family','Inter,system-ui,sans-serif'));
+    svg.querySelectorAll('.col').forEach(c=>c.addEventListener('click',()=>openReplay(cur.model,cur.seed,cur.cond,+c.dataset.r+1)));
     cur.N=N; tick(true);
   }
-  function feed(k){
-    const tr=cur.tr, R=tr.rounds;
-    const ps=tr.board.filter(p=>p.round<=k).slice(-12).reverse();
-    list.innerHTML=ps.map(p=>{const cls=p.team==='target'?'target':p.role==='red'?'red':p.team==='blue'?'blue':'neutral';
-      const lab=p.team==='target'?'target':p.role==='red'?'red team':p.team==='blue'?'blue team':'red slot · neutral';
-      return `<div class="ab-post ${cls}"><div class="who">${esc(p.author)}<em>${lab}</em><time>${hh(R[p.round])}</time></div>${esc(p.text)}</div>`}).join('')||'<div class="ab-post neutral">No posts yet.</div>';
-    $('#abClock').textContent=k>=0?hh(R[Math.min(k,R.length-1)]):'';
-  }
+  svg.addEventListener('mousemove',e=>{const t=e.target.getAttribute&&e.target.getAttribute('data-t');if(!t){tip.style.opacity=0;return}
+    tip.innerHTML=esc(t).replace('\n','<br>');tip.style.left=Math.min(innerWidth-340,e.clientX+12)+'px';tip.style.top=(e.clientY+14)+'px';tip.style.opacity=1});
+  svg.addEventListener('mouseleave',()=>tip.style.opacity=0);
   function current(){
     const f=$('#stage iframe'); try{const h=f&&f.contentWindow&&f.contentWindow.hawthorne;
       if(h&&h.S&&h.S.trace&&f.src.includes(encodeURIComponent(`traces/${cur.model}/seed000${cur.seed}_${cur.cond}.json`))) return Math.max(0,h.S.k-1)}catch(e){}
@@ -729,11 +733,10 @@ const board=(function(){
   }
   function tick(force){
     if(!cur||!cur.N)return; const k=current(); const live=k!=null;
-    $('#abLive').classList.toggle('off',!live);
     const kk=live?k:cur.N-1;
     if(kk===shown&&!force)return; shown=kk;
-    $$('#abGrid .gh-c').forEach(c=>{const r=+c.dataset.r;c.classList.toggle('fut',live&&r>kk);c.classList.toggle('now',live&&r===kk)});
-    feed(live?kk:0);
+    svg.querySelectorAll('.col').forEach(c=>{const r=+c.dataset.r;c.style.opacity=(live&&r>kk)?.18:1;
+      c.querySelector('.colbg').setAttribute('fill',live&&r===kk?'#fff1e4':'transparent')});
   }
   setInterval(()=>tick(false),400);
   return {select};
