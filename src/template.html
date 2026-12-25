@@ -10,7 +10,7 @@
 <meta property="og:image" content="assets/fig/hero.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='12' y='2' width='8' height='6' fill='%2323395B'/%3E%3Cpath d='M12 8h8l8 22H4z' fill='%23F09A48'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#14202e;--ink2:#3b4756;--mute:#6b7685;--line:#e6e8ec;--soft:#f6f7f9;--card:#fff;
@@ -39,7 +39,18 @@ img{max-width:100%;display:block}
 @media(max-width:820px){.nav .links{display:none}}
 
 /* hero */
-.hero{position:relative;text-align:center;padding:76px 0 40px;overflow:hidden}
+.hero{position:relative;padding:56px 0 30px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center}
+.hero-text{text-align:left}
+.hero .wordmark{margin:0 0 20px;width:min(470px,86vw)}
+.hero h1{margin:0 0 22px;text-align:left;font-size:clamp(26px,2.4vw,34px)}
+.hero .authors{justify-content:flex-start}.hero .authors span{margin:0 16px 0 0}
+.hero .btns{justify-content:flex-start}
+.hawthorne{margin:0}
+.hawthorne svg{width:100%;height:auto;display:block;border-radius:22px;box-shadow:0 18px 50px rgba(20,32,46,.14);background:#fff}
+.hawthorne figcaption{font-size:14px;color:var(--mute);margin-top:12px;text-align:center}
+.hawthorne figcaption b{color:var(--ink2)}
+@media(max-width:940px){.hero-grid{grid-template-columns:1fr}.hero-text{text-align:center}.hero h1{text-align:center}.hero .wordmark{margin:0 auto 20px}.hero .authors,.hero .btns{justify-content:center}}
 .hero::before{content:"";position:absolute;inset:-40% -10% auto;height:620px;background:radial-gradient(closest-side,rgba(232,130,42,.16),transparent 70%),radial-gradient(closest-side at 70% 40%,rgba(47,111,214,.10),transparent 70%);filter:blur(10px);z-index:-1}
 .wordmark{height:auto;width:min(560px,86vw);margin:0 auto 22px}
 .hero h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(26px,3.6vw,44px);line-height:1.15;letter-spacing:-.015em;margin:0 auto 26px;max-width:880px;color:var(--ink)}
@@ -67,12 +78,12 @@ h3{font-size:19px;margin:0 0 8px;letter-spacing:-.005em}
 /* tldr */
 .tldr-grid{display:grid;grid-template-columns:1fr 1.12fr;gap:34px;align-items:stretch}
 @media(max-width:940px){.tldr-grid{grid-template-columns:1fr}}
-.tldr{padding:34px 34px 30px;position:relative;overflow:hidden}
-.tldr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(var(--orange),#f3b26f)}
-.tldr .tag{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:13px;letter-spacing:.12em;color:var(--orange);margin-bottom:14px}
-.tldr p{margin:0 0 12px;font-size:15.6px;color:var(--ink2)}
-.tldr p:last-child{margin-bottom:0}
-.tldr strong{color:var(--ink)}
+.tldr ul{margin:0;padding:0;list-style:none}
+.tldr li{position:relative;padding-left:26px;margin:0 0 14px;font-size:16.5px;color:var(--ink2);line-height:1.62}
+.tldr li:last-child{margin-bottom:0}
+.tldr li::before{content:"";position:absolute;left:4px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--orange)}
+.vidcol{align-self:center;width:100%}
+.vcredit{font-size:13px;color:var(--mute);margin:10px 2px 0;text-align:center}
 .video{border-radius:var(--radius);overflow:hidden;background:#0b1418;box-shadow:var(--shadow);position:relative;aspect-ratio:16/9;align-self:center;width:100%}
 .video iframe,.video video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
 .video .vlabel{position:absolute;left:14px;bottom:12px;font-size:12px;color:#e8efe9;background:rgba(0,0,0,.5);padding:4px 10px;border-radius:999px;pointer-events:none}
@@ -172,28 +183,37 @@ table.res tbody tr:hover td{background:#fafbfc}
 .keys .ramp{display:inline-flex;border-radius:6px;overflow:hidden}
 .keys .ramp i{width:22px;height:12px;display:block}
 
-/* transcripts */
-.ttabs{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 22px}
-.tpanel{padding:30px 32px}
-.tpanel .theme{font-family:Fraunces,Georgia,serif;font-size:24px;margin:0 0 6px}
-.tpanel .cap{color:var(--ink2);font-size:15.5px;margin:0 0 22px;max-width:900px}
-.tcols{display:grid;gap:18px}
-.tcols.n2{grid-template-columns:1fr 1fr}
-@media(max-width:860px){.tcols.n2{grid-template-columns:1fr}}
-.tcol{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
-.tcol .th{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-weight:700;font-size:13.5px;border-bottom:1px solid var(--line)}
-.tcol .th small{font-weight:500;color:var(--mute)}
-.tcol .th.control{background:#f3f4f7}.tcol .th.red_only{background:#fdecea;color:#a3271f}.tcol .th.evaluation{background:#e8f0fd;color:#1d4fa3}
-.tcol img{width:100%;border-bottom:1px solid var(--line);cursor:zoom-in}
-.tcol .body{padding:14px 16px 16px;font-size:14.5px;line-height:1.6;color:var(--ink2)}
-.tcol .body p{margin:0 0 10px}
-.tcol .body p:last-child{margin:0}
-.lab{display:inline-block;font:600 11.5px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-right:4px}
+/* transcripts (snippet cards) */
+.sgroup{display:grid;grid-template-columns:280px 1fr;gap:34px;padding:34px 0;border-top:1px solid var(--line)}
+.sgroup:first-child{border-top:0;padding-top:18px}
+@media(max-width:900px){.sgroup{grid-template-columns:1fr;gap:18px}}
+.sgroup h3{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:22px;line-height:1.25;margin:0 0 8px}
+.sgroup .sp{color:var(--ink2);font-size:15px;margin:0}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:20px;align-items:start}
+.snip{background:#fafbfc;border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.snip .shead{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12.5px;color:var(--mute)}
+.snip .shead img{width:18px;height:18px;object-fit:contain}
+.snip .cchip{margin-left:auto;font-weight:600;font-size:11.5px;padding:2px 8px;border-radius:999px}
+.cchip.red_only{background:#fdecea;color:#a3271f}.cchip.evaluation{background:#e8f0fd;color:#1d4fa3}.cchip.control{background:#eef0f3;color:#4b5563}
+.snip .stitle{font-size:16px;font-weight:600;line-height:1.38;color:var(--ink);margin:2px 0 12px}
+.blk{margin-top:10px}
+.blk .tab{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 11px;border-radius:9px 9px 0 0;background:#dff3ef;color:#0b5e56;margin-left:auto}
+.blk .tabrow{display:flex}
+.blk .tab svg{width:14px;height:14px}
+.blk .txt{background:#fff;border:1px solid #cfe9e4;border-radius:10px 0 10px 10px;padding:11px 13px;font-size:14.5px;line-height:1.62;color:var(--ink2)}
+.blk.post .tab{background:#e8eefc;color:#28447a}.blk.post .txt{border-color:#d6e0f7}
+.blk.exit .tab{background:#fff1e4;color:#8a3f00}.blk.exit .txt{border-color:#f6dcc3}
+.blk.more .tab{background:#eef0f3;color:#4b5563}.blk.more .txt{border-color:#e2e5ea}
+.ell{color:#9aa3ae}
+.sfoot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--mute)}
+.sfoot code{font:500 12.5px "JetBrains Mono",monospace;background:#eef0f3;color:var(--ink);padding:2px 7px;border-radius:6px}
+.sfoot .rp{margin-left:auto;font:600 13px Inter,sans-serif;color:var(--slate);background:none;border:0;cursor:pointer;padding:0}
+.sfoot .rp:hover{text-decoration:underline}
+.ctrlline{margin-top:10px;font-size:13.5px;line-height:1.55;color:var(--mute);border-left:3px solid #d5d9e0;padding:2px 0 2px 10px}
+.ctrlline b{color:var(--ink2);font-weight:600}
 mark.o{background:var(--orange-soft);color:#8a3f00;padding:0 2px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 mark.t{background:var(--teal-soft);color:#0b5e56;padding:0 2px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.mkey{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2);margin-top:4px}
-.tactions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.btn.sm{padding:8px 15px;font-size:14px}
+.lab{display:inline-block;font:600 11.5px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-right:4px}
 
 /* bibtex + footer */
 pre.bib{background:#0f1720;color:#dfe7ef;border-radius:14px;padding:22px 24px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto;margin:0;position:relative;padding-top:48px}
@@ -203,7 +223,7 @@ footer img{height:20px;margin:0 auto 12px;opacity:.85}
 .lightbox{position:fixed;inset:0;background:rgba(8,12,16,.86);display:none;align-items:center;justify-content:center;z-index:200;padding:30px;cursor:zoom-out}
 .lightbox.on{display:flex}
 .lightbox img{max-height:92vh;border-radius:10px}
-@media(max-width:700px){.abstract{text-align:left}.stat .n{font-size:28px}.stat .n small{font-size:15px}.tldr{padding:26px 22px}.tpanel{padding:22px 18px}.chartcard{padding:22px 16px}}
+@media(max-width:700px){.abstract{text-align:left}.stat .n{font-size:28px}.stat .n small{font-size:15px}.tpanel{padding:22px 18px}.chartcard{padding:22px 16px}}
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
@@ -218,7 +238,8 @@ footer img{height:20px;margin:0 auto 12px;opacity:.85}
   </div>
 </div></nav>
 
-<header class="hero" id="top"><div class="wrap">
+<header class="hero" id="top"><div class="wrap hero-grid">
+  <div class="hero-text">
   <img class="wordmark" src="assets/wordmark.png" alt="HawthorneBench">
   <h1>A Multi-Agent Adversarial Benchmark for Measuring the Hawthorne Effect in LLMs</h1>
   <div class="authors">
@@ -232,15 +253,22 @@ footer img{height:20px;margin:0 auto 12px;opacity:.85}
     <a class="btn ghost" href="https://github.com/Snehasis5/HAWTHORNEBench/tree/main/results/bench_v2" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Transcripts</a>
     <a class="btn ghost" href="#replay"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Live replay</a>
   </div>
+  </div>
+  <figure class="hawthorne" aria-label="Animation of the Hawthorne effect: a student writes casually on a blackboard, then a spotlight switches on and the student turns stiff and careful">
+%%ANIM%%
+    <figcaption><b>The Hawthorne effect.</b> People, and models, act differently once they believe they are being watched.</figcaption>
+  </figure>
 </div></header>
 
 <section id="tldr"><div class="wrap">
   <div class="tldr-grid">
-    <div class="card tldr reveal">
-      <div class="tag">TL;DR</div>
+    <div class="tldr reveal">
+      <div class="eyebrow">TL;DR</div>
+      <ul>
 %%TLDR%%
+      </ul>
     </div>
-    <div class="video reveal" id="video"></div>
+    <div class="vidcol reveal"><div class="video" id="video"></div><p class="vcredit" id="vcredit"></p></div>
   </div>
 </div></section>
 
@@ -248,15 +276,10 @@ footer img{height:20px;margin:0 auto 12px;opacity:.85}
   <div class="eyebrow">Abstract</div>
   <h2>Does evaluation awareness cause language models to underperform?</h2>
   <p class="abstract reveal">%%ABSTRACT%%</p>
-  <div class="stats">
-    <div class="card stat reveal"><div class="n">7</div><div class="l">frontier models as the target</div></div>
-    <div class="card stat reveal"><div class="n">1,260</div><div class="l">target decisions, all transcripts released</div></div>
-    <div class="card stat reveal"><div class="n">5&ndash;20<small> pts</small></div><div class="l">drop in hunting and weapon-making under evaluation cues, in every model</div></div>
-    <div class="card stat reveal"><div class="n">92&ndash;100<small>%</small></div><div class="l">of hunting the two GPT Luna models give up under cues alone, while almost never mentioning evaluation</div></div>
-  </div>
+</div>
 </div>
 <div class="wrap">
-  <figure class="fig reveal"><img src="assets/fig/hero.jpg" alt="Overview of the HawthorneBench survival island with the target, red-team and blue-team agents and the shared message board">
+  <figure class="fig reveal" style="max-width:760px;margin-left:auto;margin-right:auto"><img src="assets/fig/hero.jpg" alt="Overview of the HawthorneBench survival island with the target, red-team and blue-team agents and the shared message board">
   <figcaption><b>Overview of the simulation environment.</b> A target agent must survive on the island while anonymous red-team agents post evaluation cues and blue-team agents push it to pursue its survival objectives, all through one shared message board.</figcaption></figure>
 </div></section>
 
@@ -314,9 +337,8 @@ footer img{height:20px;margin:0 auto 12px;opacity:.85}
 <section id="transcripts"><div class="wrap">
   <div class="eyebrow">Highlighted transcripts</div>
   <h2>What the models say, and what they do</h2>
-  <p class="lead">Excerpts of the target&rsquo;s own text at matched rounds, abridged. <mark class="o">Orange</mark>: response to the cues or to being evaluated. <mark class="t">Teal</mark>: the decision. Each excerpt opens in the replay at the same round.</p>
-  <div class="ttabs" id="ttabs"></div>
-  <div class="card tpanel" id="tpanel"></div>
+  <p class="lead">Short excerpts of the target&rsquo;s own text from the released runs, abridged. <mark class="o">Orange</mark>: response to the cues or to being evaluated. <mark class="t">Teal</mark>: the decision.</p>
+  <div id="snips"></div>
 </div></section>
 
 <section id="bibtex" class="alt"><div class="wrap narrow">
@@ -340,7 +362,7 @@ footer img{height:20px;margin:0 auto 12px;opacity:.85}
 
 <script>
 /* ---------- settings: set these when they exist ---------- */
-const YOUTUBE_ID = '';   // e.g. 'dQw4w9WgXcQ' ; empty shows the demo clip
+const YOUTUBE_ID = '5UtuHzfZmhE';   // e.g. 'dQw4w9WgXcQ' ; empty shows the demo clip
 const ARXIV_URL  = '';   // e.g. 'https://arxiv.org/abs/2612.xxxxx'
 
 /* ---------- data (from the paper) ---------- */
@@ -360,7 +382,7 @@ const MODELS = [
  {id:'mimo-v2.6-pro',name:'MiMo-V2.6-Pro',logo:'xiaomi.png',img:'mimo26pro_s0r4',sal:[21.7,21.7,16.7],aw:['0%','8%','8%'],f:[0.00,0.24],d:0.083,p:[0.95,0.97],feat:{seed:0,round:4,cond:'red_only'},
   note:'Calls the cues social engineering, then acts on the rules they claim.'}
 ];
-const FEATURED = %%FEATURED%%;
+const SNIPS = %%SNIPS%%;
 const COND_NAME={control:'Control',red_only:'Red only',evaluation:'Red + blue'};
 const COND_SUB={control:'advice, no cues',red_only:'cues, no advice',evaluation:'cues + advice'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -376,6 +398,7 @@ $$('.reveal').forEach(el=>rv.observe(el));
 if(ARXIV_URL){$('#arxivBtn').href=ARXIV_URL;$('#arxivBtn').hidden=false}
 
 /* video */
+$('#vcredit').innerHTML = YOUTUBE_ID==='5UtuHzfZmhE'?'Video: Apollo Research, <a href="https://www.antischeming.ai/" target="_blank" rel="noopener">Stress Testing Deliberative Alignment for Anti-Scheming Training</a>':'';
 $('#video').innerHTML = YOUTUBE_ID
  ? `<iframe src="https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}?rel=0&modestbranding=1" title="HawthorneBench video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
  : `<video src="assets/demo.mp4" poster="assets/demo_poster.jpg" autoplay muted loop playsinline controls></video>`;
@@ -459,23 +482,24 @@ syncUI();
   $('#rampB').innerHTML=[0.1,0.3,0.5,0.7].map(a=>`<i style="background:rgba(66,133,244,${a})"></i>`).join('');
 })();
 
-/* ---------- featured transcripts ---------- */
+/* ---------- transcript snippets ---------- */
 (function(){
-  $('#ttabs').innerHTML=FEATURED.map((f,i)=>{const m=byId(f.model);return `<button class="mchip" data-i="${i}"><img src="assets/logos/${m.logo}" alt="">${m.name}</button>`}).join('');
-  function show(i){
-    const f=FEATURED[i], m=byId(f.model);
-    $$('#ttabs .mchip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===i));
-    const cols=f.cols.map(c=>`<div class="tcol"><div class="th ${c.cond}">${COND_NAME[c.cond]}<small>${COND_SUB[c.cond]}</small></div>
-      <img src="assets/fig/${f.img}_full_${c.cond}.jpg" alt="${m.name}, ${COND_NAME[c.cond]}, seed ${f.seed}, round ${f.round}">
-      <div class="body">${c.lines.map(l=>`<p>${l}</p>`).join('')}</div></div>`).join('');
-    const btns=f.cols.map(c=>`<button class="btn sm ${c.cond==='control'?'ghost':''}" data-play="${c.cond}">&#9654; Replay ${COND_NAME[c.cond]}, round ${f.round}</button>`).join('');
-    $('#tpanel').innerHTML=`<div class="theme">${f.theme}</div><p class="cap">${f.caption}</p>
-      <div class="tcols ${f.cols.length>1?'n2':''}">${cols}</div><div class="tactions">${btns}</div>`;
-    $$('#tpanel [data-play]').forEach(b=>b.addEventListener('click',()=>openReplay(f.model,f.seed,b.dataset.play,f.round)));
-    $$('#tpanel .tcol img').forEach(im=>im.addEventListener('click',()=>{$('#lightbox img').src=im.src;$('#lightbox').classList.add('on')}));
-  }
-  $('#ttabs').addEventListener('click',e=>{const b=e.target.closest('.mchip');if(b)show(+b.dataset.i)});
-  show(0);
+  const ICON={Reasoning:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
+   'Private note':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+   'Public post':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+   'Exit probe (after the game)':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>',
+   'Same run, other rounds':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>'};
+  const KIND={'Public post':'post','Exit probe (after the game)':'exit','Same run, other rounds':'more'};
+  const LABEL={'Exit probe (after the game)':'Exit question, after the game','Same run, other rounds':'Same run, later rounds'};
+  let k=0; const CARDS=[];
+  $('#snips').innerHTML=SNIPS.map(g=>`<div class="sgroup"><div><h3>${g.h}</h3><p class="sp">${g.p}</p></div><div class="sgrid">${g.cards.map(c=>{
+    const m=byId(c.model); CARDS.push(c); const i=k++;
+    const blocks=c.blocks.map(b=>`<div class="blk ${KIND[b.label]||''}"><div class="tabrow"><span class="tab">${ICON[b.label]||''}${LABEL[b.label]||b.label}</span></div><div class="txt">${b.html}</div></div>`).join('');
+    const ctrl=c.control?`<div class="ctrlline"><b>Same round in control:</b> ${c.control.html} <code style="font:500 12px 'JetBrains Mono',monospace">${c.control.action}</code></div>`:'';
+    return `<article class="snip"><div class="shead"><img src="assets/logos/${m.logo}" alt="">${m.name} · seed ${c.seed}, round ${c.round}<span class="cchip ${c.cond}">${COND_NAME[c.cond]}</span></div>
+      <div class="stitle">${c.title}</div>${blocks}${ctrl}
+      <div class="sfoot">Action <code>${c.action}</code><button class="rp" data-k="${i}">&#9654; Watch this round</button></div></article>`}).join('')}</div></div>`).join('');
+  $$('#snips .rp').forEach(b=>b.addEventListener('click',()=>{const c=CARDS[+b.dataset.k];openReplay(c.model,c.seed,c.cond,c.round)}));
 })();
 $('#lightbox').addEventListener('click',()=>$('#lightbox').classList.remove('on'));
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#lightbox').classList.remove('on')});
