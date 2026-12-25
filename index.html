@@ -81,6 +81,8 @@ h3{font-size:19px;margin:0 0 8px;letter-spacing:-.005em}
 .tldr ul{margin:0;padding:0;list-style:none}
 .tldr li{position:relative;padding-left:26px;margin:0 0 14px;font-size:16.5px;color:var(--ink2);line-height:1.62}
 .tldr li:last-child{margin-bottom:0}
+.tldr a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--orange);text-decoration-thickness:2px;text-underline-offset:3px}
+.tldr a:hover{color:var(--orange)}
 .tldr li::before{content:"";position:absolute;left:4px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--orange)}
 .absflow::after{content:"";display:block;clear:both}
 .vidfloat{float:right;width:min(520px,48%);margin:6px 0 18px 34px}
@@ -303,7 +305,7 @@ footer img{height:20px;margin:0 auto 12px;opacity:.85}
     <div class="tldr reveal">
       <div class="eyebrow">TL;DR</div>
       <ul>
-        <li>In every recent system cards, we have seen indications of increasing evaluation awareness, which complicates benchmark assessments.</li>
+        <li>In every recent <a href="https://www.anthropic.com/document/claude-fable-5-2-mythos-5-2-system-card" target="_blank" rel="noopener" title="System Card: Claude Fable 5.2 &amp; Claude Mythos 5.2 (Anthropic, November 2026)">system cards</a>, we have seen indications of increasing evaluation awareness, which complicates benchmark assessments.</li>
         <li>However, existing benchmarks on evaluation awareness primarily use “training vs. deployment” style prompts to measure whether models recognise when they are being evaluated. This captures relatively explicit evaluation cues but may miss more realistic settings in which future agents could simultaneously suspect that they are being monitored and face pressure from human principals to pursue their assigned objectives.</li>
         <li>We introduce HawthorneBench, a multi-agent adversarial simulation in which a target agent faces competing objectives, having to perform its assigned task while simultaneously navigating evaluation pressure in the form of persuasion attempts from other agents.</li>
         <li>We find that verbalised eval awareness and behavioural eval awareness are distinct. Some models do not verbalise eval awareness but exhibit it in their actions, while others verbalise it but do not show increased behavioural eval awareness compared to the baseline. We also surprisingly find that reminding agents to pursue their assigned objectives mitigates eval awareness to some extent in some models, but increases it in others, such as GLM 5.3.</li>
