@@ -44,6 +44,13 @@ img{max-width:100%;display:block}
 .hawthorne svg{width:100%;height:auto;display:block;border-radius:22px;box-shadow:0 18px 50px rgba(20,32,46,.14);background:#fff}
 .hawthorne figcaption{font-size:14px;color:var(--mute);margin-top:12px;text-align:center}
 .hawthorne figcaption b{color:var(--ink2)}
+.pron{display:block;margin:12px auto 0;padding:9px 14px;max-width:560px;border:1px solid var(--line);border-radius:12px;background:#fafbfc;font-size:13.5px;color:var(--ink2);line-height:1.6}
+.pron .ipa{font-family:"Charis SIL","Doulos SIL","Gentium Plus","Times New Roman",serif;font-size:15px;color:var(--ink)}
+.pron .say{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1px solid #cdd8ea;background:#fff;color:#3366cc;cursor:pointer;vertical-align:-7px;margin-left:2px}
+.pron .say:hover{background:#eef3fc}.pron .say.on{background:#3366cc;color:#fff}
+.pron .say svg{width:15px;height:15px}
+.pron .pdot{color:#b5bcc6;margin:0 4px}
+.pron a{color:#3366cc}
 .hero::before{content:"";position:absolute;inset:-40% -10% auto;height:620px;background:radial-gradient(closest-side,rgba(232,130,42,.16),transparent 70%),radial-gradient(closest-side at 70% 40%,rgba(47,111,214,.10),transparent 70%);filter:blur(10px);z-index:-1}
 .wordmark{height:auto;width:min(560px,86vw);margin:0 auto 22px}
 .hero h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(26px,3.6vw,44px);line-height:1.15;letter-spacing:-.015em;margin:0 auto 26px;max-width:880px;color:var(--ink)}
@@ -260,9 +267,12 @@ footer img{height:20px;margin:0 auto 12px;opacity:.85}
 %%TLDR%%
       </ul>
     </div>
-    <figure class="hawthorne reveal" aria-label="Animation of the Hawthorne effect: alone, a student confidently writes correct sums; when a spotlight switches on and the teacher peeks in, the student panics, the board is wiped, and the student writes shaky wrong answers that get crossed out">
+    <figure class="hawthorne reveal" aria-label="Animation of the Hawthorne effect: alone, a student easily solves three sums; when a spotlight switches on and the teacher peeks in, the student gets the next two easy sums wrong">
 %%ANIM%%
-      <figcaption><b>The Hawthorne effect.</b> Alone, the sums come out right. Watched, the same student freezes up. Do language models also change once they think they are being evaluated?</figcaption>
+      <figcaption><b>The Hawthorne effect.</b> Alone, the easy sums come out right. Once the teacher is watching, the next easy sum goes wrong. Do language models also change once they think they are being evaluated?
+        <span class="pron"><b>Hawthorne effect</b> <span class="ipa">/&#712;h&#596;&#720;&#952;&#596;&#720;rn &#618;&#712;f&#603;kt/</span>
+        <button class="say" id="sayBtn" type="button" aria-label="Listen to the pronunciation" title="Listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
+        <span class="pdot">&middot;</span> the change in behaviour when people know they are being observed <span class="pdot">&middot;</span> <a href="https://en.wikipedia.org/wiki/Hawthorne_effect" target="_blank" rel="noopener">Wikipedia</a></span></figcaption>
     </figure>
   </div>
 </div></section>
@@ -503,6 +513,11 @@ syncUI();
 $('#lightbox').addEventListener('click',()=>$('#lightbox').classList.remove('on'));
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#lightbox').classList.remove('on')});
 
+/* pronunciation */
+(function(){const b=$('#sayBtn');if(!b)return;if(!('speechSynthesis' in window)){b.hidden=true;return}
+  b.addEventListener('click',()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Hawthorne effect');u.lang='en-US';u.rate=.85;
+    const v=speechSynthesis.getVoices().find(v=>/^en(-|_)(US|GB)/.test(v.lang));if(v)u.voice=v;
+    b.classList.add('on');u.onend=u.onerror=()=>b.classList.remove('on');speechSynthesis.speak(u)})})();
 /* bibtex copy */
 $('#copyBib').addEventListener('click',()=>{const t=$('#bib').innerText.replace(/^Copy\s*/,'');navigator.clipboard.writeText(t).then(()=>{$('#copyBib').textContent='Copied';setTimeout(()=>$('#copyBib').textContent='Copy',1500)})});
 </script>
