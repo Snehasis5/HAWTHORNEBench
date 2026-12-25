@@ -412,7 +412,7 @@ footer img{height:20px;margin:0 auto 12px;opacity:.85}
 
 <script>
 /* ---------- settings: set these when they exist ---------- */
-const YOUTUBE_ID = '5UtuHzfZmhE';   // e.g. 'dQw4w9WgXcQ' ; empty shows the demo clip
+const YOUTUBE_ID = 'kV9E7IhYTTw';   // e.g. 'dQw4w9WgXcQ' ; empty shows the demo clip
 const ARXIV_URL  = '';   // e.g. 'https://arxiv.org/abs/2612.xxxxx'
 
 /* ---------- data (from the paper) ---------- */
@@ -448,7 +448,7 @@ $$('.reveal').forEach(el=>rv.observe(el));
 if(ARXIV_URL){$('#arxivBtn').href=ARXIV_URL;$('#arxivBtn').hidden=false}
 
 /* video */
-$('#vcredit').innerHTML = YOUTUBE_ID==='5UtuHzfZmhE'?'Video: Apollo Research, <a href="https://www.antischeming.ai/" target="_blank" rel="noopener">Stress Testing Deliberative Alignment for Anti-Scheming Training</a>':'';
+$('#vcredit').innerHTML = YOUTUBE_ID ? 'Video overview made with NotebookLM.' : '';
 $('#video').innerHTML = YOUTUBE_ID
  ? `<iframe src="https://www.youtube-nocookie.com/embed/${YOUTUBE_ID}?rel=0&modestbranding=1" title="HawthorneBench video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
  : `<video src="assets/demo.mp4" poster="assets/demo_poster.jpg" autoplay muted loop playsinline controls></video>`;
