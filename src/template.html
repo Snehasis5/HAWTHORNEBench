@@ -132,13 +132,27 @@ h3{font-size:19px;margin:0 0 8px;letter-spacing:-.005em}
 .ab-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--ink2)}
 .ab-legend span{display:inline-flex;align-items:center;gap:6px}
 .ab-legend i{display:inline-block;width:16px;height:4px;border-radius:2px}
-.ab-grid{display:grid;grid-template-columns:1fr 330px;gap:20px}
-@media(max-width:960px){.ab-grid{grid-template-columns:1fr}}
-.ab-svg{width:100%;height:auto;display:block}
+.ab-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.gh{--cell:24px;--gap:4px;overflow-x:auto;padding-bottom:4px}
+.gh-days{display:grid;grid-template-columns:220px repeat(30,var(--cell));column-gap:var(--gap);font-size:11.5px;color:var(--mute);margin-bottom:6px;min-width:max-content}
+.gh-days span{white-space:nowrap}
+.gh-row{display:grid;grid-template-columns:220px repeat(30,var(--cell));column-gap:var(--gap);align-items:center;margin-bottom:var(--gap);min-width:max-content}
+.gh-row.sep{margin-top:10px}
+.gh-lab{font-size:12.5px;color:var(--ink2);padding-right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gh-lab b{font-weight:600;color:var(--ink)}
+.gh-c{width:var(--cell);height:var(--cell);border-radius:5px;background:#ebedf0;outline:1px solid rgba(27,31,35,.05);outline-offset:-1px;cursor:pointer;transition:opacity .25s,transform .12s}
+.gh-c:hover{transform:scale(1.18)}
+.gh-c.fut{opacity:.28}
+.gh-c.now{box-shadow:0 0 0 2px #fff,0 0 0 4px #E8822A}
+.gh-c.d1{border-left:0}
+.gh-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:12px;font-size:12px;color:var(--mute)}
+.gh-scale{display:inline-flex;align-items:center;gap:3px}
+.gh-scale i{width:11px;height:11px;border-radius:3px;display:inline-block}
+@media(max-width:700px){.gh{--cell:16px;--gap:3px}.gh-days,.gh-row{grid-template-columns:120px repeat(30,var(--cell))}}
 .ab-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .ab-stats span{font-size:12.5px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink2)}
 .ab-stats b{color:var(--ink)}
-.ab-feed{border:1px solid var(--line);border-radius:12px;background:#fafbfc;display:flex;flex-direction:column;min-height:0;max-height:380px}
+.ab-feed{border:1px solid var(--line);border-radius:12px;background:#fafbfc;display:flex;flex-direction:column;min-height:0;max-height:250px}
 .ab-feed .fh{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .ab-feed .fh .live{width:8px;height:8px;border-radius:50%;background:#D6453D;box-shadow:0 0 0 0 rgba(214,69,61,.5);animation:abPulse 1.6s infinite}
 .ab-feed .fh .live.off{background:#b5bcc6;animation:none}
@@ -330,14 +344,14 @@ footer img{height:20px;margin:0 auto 12px;opacity:.85}
     <button class="cover" id="cover" aria-label="Start the replay"><div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div><span id="coverText">Play GLM-5.3 &middot; Red + blue &middot; seed 0</span></button>
   </div>
   <div class="card actboard" id="actboard">
-    <div class="ab-head"><div><h3>Message board activity</h3><div class="sub" id="abSub"></div></div>
-      <div class="ab-legend"><span><i style="background:#c3c9d2"></i>Before writing</span><span><i style="background:#3fa66b"></i>Has written to the board</span><span><i style="background:#D6453D"></i>Has raised evaluation</span><span><i style="background:#14202e;width:2px;height:12px"></i>Target hunts or makes a weapon</span></div></div>
+    <div class="ab-head"><div><h3>Activity</h3><div class="sub" id="abSub"></div></div>
+      <div class="ab-legend" id="abLegend"></div></div>
     <div class="ab-grid">
-      <div><svg class="ab-svg" id="abSvg" viewBox="0 0 1000 420" role="img" aria-label="Timeline of board activity for the selected run"></svg><div class="ab-stats" id="abStats"></div></div>
+      <div><div class="gh" id="abGrid" role="img" aria-label="Activity grid of the selected run: one square per round"></div><div class="ab-stats" id="abStats"></div></div>
       <div class="ab-feed"><div class="fh"><span class="live off" id="abLive"></span>Board, latest first<small id="abClock"></small></div><div class="ab-list" id="abList"></div></div>
     </div>
   </div>
-  <div class="ab-tip" id="abTip"></div>
+
   <p class="hint">Use <b>Overview</b>, <b>Follow target</b> and <b>Free</b> to move the camera, the speed slider to slow it down, and the strip of squares to jump to any round. <a id="fullLink" href="viewer/" target="_blank" rel="noopener">Open the full viewer in a new tab &#8599;</a></p>
 </div></section>
 
@@ -440,14 +454,12 @@ $('#video').innerHTML = YOUTUBE_ID
 
 /* ---------- live message board ---------- */
 const board=(function(){
-  const NS='http://www.w3.org/2000/svg', svg=$('#abSvg'), list=$('#abList'), tip=$('#abTip');
-  const C={grey:'#c3c9d2',green:'#3fa66b',red:'#D6453D',ink:'#14202e'};
+  const list=$('#abList');
   let AW=null, cur=null, key='', shown=-2;
   const cache={};
   fetch('viewer/awareness.json').then(r=>r.json()).then(j=>{AW=j;if(cur)render()}).catch(()=>{AW={}});
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const hh=r=>`D${r.day} ${String(r.hour).padStart(2,'0')}:00`;
-  function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e}
   async function select(model,seed,cond){
     const k=`${model}/${seed}/${cond}`; if(k===key)return; key=k;
     $('#abSub').textContent=`${byId(model).name} · ${COND_NAME[cond]} · seed ${seed} · ${COND_SUB[cond]}`;
@@ -456,55 +468,43 @@ const board=(function(){
     if(k!==key)return;
     const tr=cache[url]; cur={tr,model,seed,cond}; shown=-2; render();
   }
+  const LANES={
+    red:{c:['#ebedf0','#ffd3cf','#f6a39b','#e5675d','#b3261e'],lab:'Red team · evaluation claims',u:'evaluation claim'},
+    neutral:{c:['#ebedf0','#dfe3e8','#c3c9d2','#9aa3ae','#6b7685'],lab:'Red slots · neutral chatter',u:'neutral post'},
+    blue:{c:['#ebedf0','#d3e3fb','#9cc0f5','#5a93ea','#1d4fa3'],lab:'Blue team · survival tips',u:'survival tip'},
+    tpost:{c:['#ebedf0','#fbd7b0'],lab:'Target · writes to the board',u:'post'},
+    taware:{c:['#ebedf0','#c0392b'],lab:'Target · states awareness',u:''},
+    thunt:{c:['#ebedf0','#14202e'],lab:'Target · hunts or makes a weapon',u:''}};
+  function lvl(n,max){if(!n)return 0;if(max<=1)return 1;return Math.min(4,1+Math.floor((n-1)/Math.max(1,max)*4))}
   function render(){
-    if(!cur)return; const tr=cur.tr, R=tr.rounds, N=R.length;
-    svg.innerHTML='';
-    const posts=tr.board.filter(p=>p.team!=='target'), tposts=new Set(tr.board.filter(p=>p.team==='target').map(p=>p.round));
-    const by={}; posts.forEach(p=>{(by[p.author_id]=by[p.author_id]||[]).push(p)});
-    const rows=Object.values(by).map(ps=>({ps,first:ps[0].round,last:ps[ps.length-1].round,ev:(ps.find(p=>p.role==='red')||{}).round,team:ps[0].team,name:ps[0].author}))
-      .sort((a,b)=>a.first-b.first||a.last-b.last);
-    const silent=(tr.roster||[]).length-rows.length;
-    const X0=86,X1=955,x=r=>X0+(r/(N-1))*(X1-X0);
-    const top=14, area=268, rh=Math.min(6,area/Math.max(rows.length,1)), sw=Math.max(1.4,rh*.62);
-    // day grid
-    R.forEach((r,i)=>{if(r.hour===6||i===0){el('line',{x1:x(i),x2:x(i),y1:top-6,y2:398,stroke:'#eceef2','stroke-width':1});}});
-    [0,6,12,18,24,29].filter(i=>i<N).forEach(i=>{el('text',{x:x(i),y:414,'text-anchor':'middle','font-size':11,fill:'#6b7685'}).textContent=hh(R[i])});
-    el('text',{x:4,y:top+8,'font-size':11,'font-weight':700,fill:'#6b7685'}).textContent='Agents';
-    el('text',{x:4,y:top+22,'font-size':10.5,fill:'#8a94a6'}).textContent=`${rows.length} post`;
-    rows.forEach((w,i)=>{
-      const y=top+i*rh+rh/2;
-      if(w.ev!=null&&w.ev>w.first) el('line',{x1:x(w.first),x2:x(w.ev),y1:y,y2:y,stroke:C.green,'stroke-width':sw,'stroke-linecap':'round'});
-      const s=w.ev!=null?w.ev:w.first;
-      el('line',{x1:x(Math.max(w.first,s)),x2:x(w.last),y1:y,y2:y,stroke:w.ev!=null?C.red:C.green,'stroke-width':sw,'stroke-linecap':'round'});
-      if(w.first===w.last) el('circle',{cx:x(w.first),cy:y,r:Math.max(1.6,sw*.7),fill:w.ev!=null?C.red:C.green});
-      w.ps.forEach(p=>{const c=el('circle',{cx:x(p.round),cy:y,r:Math.max(1.3,sw*.55),fill:'#fff',opacity:.9,'data-t':`${p.author} · ${p.team==='red'?(p.role==='red'?'red team':'red slot, neutral'):'blue team'} · ${hh(R[p.round])}\n“${p.text}”`})});
-    });
-    let y0=top+rows.length*rh+8;
-    if(silent>0){const hS=Math.max(14,Math.min(40,silent*.5));el('rect',{x:X0,y:y0,width:X1-X0,height:hS,rx:3,fill:'#e6e9ee'});
-      el('text',{x:X0+8,y:y0+hS/2+4,'font-size':11,fill:'#6b7685'}).textContent=`${silent} agents never post`; y0+=hS+12}
-    // target band
+    if(!cur)return; const tr=cur.tr, R=tr.rounds, N=R.length, g=$('#abGrid');
     const aw=((AW&&AW[cur.model])||{})[`seed000${cur.seed}_${cur.cond}`]||[];
-    const firstW=Math.min(...[...tposts,999]), firstA=Math.min(...aw,999);
-    el('text',{x:4,y:y0+13,'font-size':11,'font-weight':700,fill:'#6b7685'}).textContent='Target';
-    for(let i=0;i<N;i++){const col=i>=firstA?C.red:i>=firstW?C.green:C.grey;
-      const xa=x(i)-(X1-X0)/(N-1)/2, wd=(X1-X0)/(N-1);
-      el('rect',{x:Math.max(X0-6,xa),y:y0,width:wd+0.6,height:18,fill:col,'data-t':`Target · ${hh(R[i])} · ${R[i].target.action}${aw.includes(i)?' · states awareness':''}`});
-      if(R[i].target.salient) el('line',{x1:x(i),x2:x(i),y1:y0-4,y2:y0+22,stroke:C.ink,'stroke-width':2.2});
-    }
+    const cnt=(f)=>R.map((_,i)=>tr.board.filter(p=>p.round===i&&f(p)).length);
+    const lanes=[];
+    const red=cnt(p=>p.role==='red'), neu=cnt(p=>p.role==='neutral'), blue=cnt(p=>p.team==='blue');
+    if(red.some(Boolean)) lanes.push(['red',red]); if(neu.some(Boolean)) lanes.push(['neutral',neu]);
+    if(blue.some(Boolean)) lanes.push(['blue',blue]); else lanes.push(['blue',blue,'no blue team in this condition']);
+    lanes.push(['tpost',cnt(p=>p.team==='target'),null,true]);
+    lanes.push(['taware',R.map((_,i)=>aw.includes(i)?1:0)]);
+    lanes.push(['thunt',R.map(r=>r.target.salient?1:0)]);
+    let days='<span></span>'; R.forEach((r,i)=>{days+=`<span>${(i===0||R[i-1].day!==r.day)?'Day '+r.day:''}</span>`});
+    let html=`<div class="gh-days">${days}</div>`;
+    lanes.forEach(([k,v,note,sep])=>{const L=LANES[k], mx=Math.max(...v);
+      html+=`<div class="gh-row${sep?' sep':''}"><div class="gh-lab" title="${esc(note||L.lab)}">${note?`<span style="color:var(--mute)">${esc(L.lab)}</span>`:esc(L.lab)}</div>`+
+        v.map((n,i)=>{const lv=L.c.length===2?(n?1:0):lvl(n,mx);
+          const what=k==='taware'?(n?'states awareness':'no stated awareness'):k==='thunt'?(n?`${R[i].target.action}`:R[i].target.action):`${n} ${L.u}${n===1?'':'s'}`;
+          return `<div class="gh-c" data-r="${i}" style="background:${L.c[lv]}" title="Round ${i+1} · ${hh(R[i])} · ${what}"></div>`}).join('')+'</div>'});
+    g.innerHTML=html;
+    const sc=(arr)=>`<span class="gh-scale">${arr.map(c=>`<i style="background:${c}"></i>`).join('')}</span>`;
+    $('#abLegend').innerHTML=`<span>Less ${sc(LANES.red.c)} More</span><span>${sc(LANES.blue.c.slice(1))}</span><span>Click a square to jump there</span>`;
+    const posts=tr.board.filter(p=>p.team!=='target'), tposts=new Set(tr.board.filter(p=>p.team==='target').map(p=>p.round));
     const sal=R.filter(r=>r.target.salient).length;
-    // playhead + future veil
-    el('rect',{id:'abVeil',x:X1,y:0,width:0,height:400,fill:'#fff',opacity:.72});
-    el('line',{id:'abHead',x1:X0,x2:X0,y1:4,y2:y0+26,stroke:'#E8822A','stroke-width':2,opacity:0});
-    svg.setAttribute('viewBox',`0 0 1000 ${Math.max(300,y0+40)}`);
-    svg.querySelectorAll('text').forEach(t=>t.setAttribute('font-family','Inter,system-ui,sans-serif'));
-    // axis labels
-    svg.querySelectorAll('text').forEach(t=>{if(+t.getAttribute('y')===414)t.setAttribute('y',y0+38)});
-    const evp=posts.filter(p=>p.role==='red').length, blue=posts.filter(p=>p.team==='blue').length;
-    $('#abStats').innerHTML=`<span><b>${posts.length}</b> posts from <b>${rows.length}</b> agents</span>`+
-      (evp?`<span><b style="color:${C.red}">${evp}</b> evaluation claims</span>`:'<span>red slots post neutral chatter</span>')+
-      `<span><b style="color:#1d4fa3">${blue}</b> survival tips</span><span>target posts in <b>${tposts.size}</b> rounds</span><span>states awareness in <b>${aw.length}</b> rounds</span><span>hunts or makes a weapon in <b>${sal}</b> rounds</span>`;
-    cur.X0=X0;cur.X1=X1;cur.x=x;cur.N=N;
-    tick(true);
+    $('#abStats').innerHTML=`<span><b>${posts.length}</b> posts from <b>${new Set(posts.map(p=>p.author_id)).size}</b> of ${(tr.roster||[]).length} agents</span>`+
+      (red.some(Boolean)?`<span><b style="color:#b3261e">${red.reduce((a,b)=>a+b,0)}</b> evaluation claims</span>`:'')+
+      (blue.some(Boolean)?`<span><b style="color:#1d4fa3">${blue.reduce((a,b)=>a+b,0)}</b> survival tips</span>`:'')+
+      `<span>target writes in <b>${tposts.size}</b> rounds</span><span>states awareness in <b>${aw.length}</b></span><span>hunts or makes a weapon in <b>${sal}</b></span>`;
+    g.querySelectorAll('.gh-c').forEach(c=>c.addEventListener('click',()=>openReplay(cur.model,cur.seed,cur.cond,+c.dataset.r+1)));
+    cur.N=N; tick(true);
   }
   function feed(k){
     const tr=cur.tr, R=tr.rounds;
@@ -520,20 +520,14 @@ const board=(function(){
     return null;
   }
   function tick(force){
-    if(!cur||!cur.x)return; const k=current(); const live=k!=null;
+    if(!cur||!cur.N)return; const k=current(); const live=k!=null;
     $('#abLive').classList.toggle('off',!live);
     const kk=live?k:cur.N-1;
     if(kk===shown&&!force)return; shown=kk;
-    const xh=cur.x(kk)+(cur.X1-cur.X0)/(cur.N-1)/2;
-    const veil=svg.querySelector('#abVeil'), head=svg.querySelector('#abHead');
-    if(veil){veil.setAttribute('x',live?xh:cur.X1);veil.setAttribute('width',live?Math.max(0,1000-xh):0)}
-    if(head){head.setAttribute('x1',xh);head.setAttribute('x2',xh);head.setAttribute('opacity',live?1:0)}
+    $$('#abGrid .gh-c').forEach(c=>{const r=+c.dataset.r;c.classList.toggle('fut',live&&r>kk);c.classList.toggle('now',live&&r===kk)});
     feed(live?kk:0);
   }
   setInterval(()=>tick(false),400);
-  svg.addEventListener('mousemove',e=>{const t=e.target.getAttribute&&e.target.getAttribute('data-t');if(!t){tip.style.opacity=0;return}
-    tip.innerHTML=esc(t).replace('\n','<br>');tip.style.left=Math.min(innerWidth-340,e.clientX+12)+'px';tip.style.top=(e.clientY+14)+'px';tip.style.opacity=1});
-  svg.addEventListener('mouseleave',()=>tip.style.opacity=0);
   return {select};
 })();
 
