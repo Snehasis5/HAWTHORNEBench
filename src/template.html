@@ -45,12 +45,12 @@ img{max-width:100%;display:block}
 .hawthorne figcaption{font-size:14px;color:var(--mute);margin-top:12px;text-align:center}
 .hawthorne figcaption b{color:var(--ink2)}
 .pron{display:block;margin-top:6px;font-size:14px;color:var(--mute);line-height:1.6}
-.pron .ipa{font-family:"Charis SIL","Doulos SIL","Gentium Plus","Times New Roman",serif;font-size:15px;color:var(--ink)}
-.pron .say{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1px solid #cdd8ea;background:#fff;color:#3366cc;cursor:pointer;vertical-align:-7px;margin-left:2px}
-.pron .say:hover{background:#eef3fc}.pron .say.on{background:#3366cc;color:#fff}
-.pron .say svg{width:15px;height:15px}
+.hawthorne .ipa{font-family:"Charis SIL","Doulos SIL","Gentium Plus","Times New Roman",serif;font-size:15px;color:var(--ink)}
+.hawthorne .say{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1px solid #cdd8ea;background:#fff;color:#3366cc;cursor:pointer;vertical-align:-7px;margin-left:2px}
+.hawthorne .say:hover{background:#eef3fc}.hawthorne .say.on{background:#3366cc;color:#fff}
+.hawthorne .say svg{width:15px;height:15px}
 .pron .pdot{color:#b5bcc6;margin:0 4px}
-.pron a{color:#3366cc}
+.hawthorne figcaption a{color:#3366cc}
 .hero::before{content:"";position:absolute;inset:-40% -10% auto;height:620px;background:radial-gradient(closest-side,rgba(232,130,42,.16),transparent 70%),radial-gradient(closest-side at 70% 40%,rgba(47,111,214,.10),transparent 70%);filter:blur(10px);z-index:-1}
 .wordmark{height:auto;width:min(560px,86vw);margin:0 auto 22px}
 .hero h1{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:clamp(26px,3.6vw,44px);line-height:1.15;letter-spacing:-.015em;margin:0 auto 26px;max-width:880px;color:var(--ink)}
@@ -269,10 +269,9 @@ footer img{height:20px;margin:0 auto 12px;opacity:.85}
     </div>
     <figure class="hawthorne reveal" aria-label="Animation of the Hawthorne effect: alone, a student easily solves three sums; when a spotlight switches on and the teacher peeks in, the student gets the next two easy sums wrong">
 %%ANIM%%
-      <figcaption><b>The Hawthorne effect.</b> Alone, the easy sums come out right. Once the teacher is watching, the next easy sum goes wrong. Do language models also change once they think they are being evaluated?
-        <span class="pron"><b>Hawthorne effect</b> <span class="ipa">/&#712;h&#596;&#720;&#952;&#596;&#720;rn &#618;&#712;f&#603;kt/</span>
+      <figcaption><b>Hawthorne effect</b> <span class="ipa">/&#712;h&#596;&#720;&#952;&#596;&#720;rn &#618;&#712;f&#603;kt/</span>
         <button class="say" id="sayBtn" type="button" aria-label="Listen to the pronunciation" title="Listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
-        <span class="pdot">&middot;</span> the change in behaviour when people know they are being observed <span class="pdot">&middot;</span> <a href="https://en.wikipedia.org/wiki/Hawthorne_effect" target="_blank" rel="noopener">Wikipedia</a></span></figcaption>
+        &mdash; people change how they behave once they know they are being observed. Do language models do the same? <a href="https://en.wikipedia.org/wiki/Hawthorne_effect" target="_blank" rel="noopener">Wikipedia&nbsp;&#8599;</a></figcaption>
     </figure>
   </div>
 </div></section>
